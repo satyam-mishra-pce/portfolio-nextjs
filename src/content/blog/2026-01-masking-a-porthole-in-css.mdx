@@ -1,0 +1,101 @@
+---
+title: Masking a porthole in CSS, and the one pixel seam that nearly beat me
+summary: The two portraits on my homepage poke out of their frames. Getting that effect with CSS masks was easy. Getting it without a hairline seam took three rewrites and one lesson about mask compositing.
+date: 2026-01-22
+tags: [css, craft]
+icon: /icons/window.png
+draft: false
+---
+
+On the homepage there are two capsule shaped frames. One holds a 3D Batman, the
+other holds a cut out of me. Both heads poke up out of the top of their frame
+while the rest of the body stays clipped inside it.
+
+It is a small effect. It took far longer than it should have.
+
+## The naive version
+
+Clipping to a capsule is one line.
+
+```css
+.porthole {
+  border-radius: 9999px;
+  overflow: hidden;
+}
+```
+
+That gives you the frame. It also clips the head, which is the whole point of the
+effect gone. `overflow: hidden` is all or nothing, so anything that leaves the box
+is simply not there.
+
+CSS masks are the way out, because a mask is a picture rather than a rule. You
+can draw whatever shape you want and the element is visible exactly where the
+mask is opaque.
+
+## Two layers, unioned
+
+My first working version used two mask layers. An SVG rounded rectangle for the
+capsule, and a linear gradient that leaves the top region fully opaque so the
+head survives.
+
+```css {8-11}
+.bat-stage {
+  mask-image:
+    url("data:image/svg+xml,...rect rx='50'..."),
+    linear-gradient(to bottom, #000 37.5%, transparent 37.5%);
+  mask-size: 100% 62.5%, 100% 100%;
+  mask-position: bottom, top;
+  mask-repeat: no-repeat, no-repeat;
+}
+```
+
+Multiple mask layers union by default, so the visible area is the capsule plus
+the top strip. This works, and it is what still ships for Batman, because his
+silhouette is wide and irregular enough that nobody notices the join.
+
+<Callout tone="warn" title="Where it breaks">
+The two layers meet on a horizontal line. Above that line the shape is a
+rectangle with square corners. Below it, the capsule curves away. At the exact
+seam you get two small square notches, and depending on the device pixel ratio,
+a one pixel gap.
+</Callout>
+
+For the photo of me the notches were obvious. The head is a narrow column against
+a light background and the eye goes straight to the corners.
+
+## One path instead
+
+The fix was to stop unioning two layers and draw a single shape. A column the
+width of the head, extended upward, overlapping the capsule so there is no
+boundary to leave a seam on.
+
+```css title="src/app/globals.css"
+.portrait-stage {
+  mask-image: url("data:image/svg+xml,\
+    %3Csvg viewBox='0 0 100 100' preserveAspectRatio='none'%3E\
+      %3Crect x='31.25' y='0' width='37.5' height='38.5'/%3E\
+      %3Crect x='0' y='37.5' width='100' height='62.5' rx='31.25'/%3E\
+    %3C/svg%3E");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+```
+
+Two rects inside one SVG, and crucially the column ends at `38.5` while the
+capsule starts at `37.5`. That one unit of overlap is what kills the seam. Both
+shapes are in the same mask layer, so the browser rasterises them together and
+there is no compositing boundary to produce a gap.
+
+Everything is in percentages with `preserveAspectRatio='none'`, so the same mask
+scales correctly when the frame animates between its large and small sizes.
+
+## What I would tell myself three hours earlier
+
+- A seam between two mask layers is a compositing artifact, not a rounding bug. Do not chase it with fractional pixel offsets.
+- If two mask shapes need to meet, put them in one SVG and overlap them.
+- `preserveAspectRatio='none'` on the mask SVG is what lets a percentage based mask survive a resize animation.
+- Inline the SVG as a data URI. A separate file is one more request and one more chance for a flash of unmasked content.
+
+The whole thing is about forty lines of CSS and no JavaScript. Worth it for a
+detail most visitors will never consciously notice, which is usually the sign
+that it was worth it.

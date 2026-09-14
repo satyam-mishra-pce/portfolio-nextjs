@@ -1,0 +1,114 @@
+---
+title: A spring is not a duration
+summary: Rebuilding Apple's Dynamic Island taught me that most web animation is tuned by guessing at milliseconds. Springs let you tune the physics instead, and the difference is audible.
+date: 2026-02-14
+tags: [motion, react, craft]
+icon: /icons/magic-wand.png
+draft: false
+---
+
+I spent a weekend rebuilding the Dynamic Island for the web and got it wrong four
+times before I understood why. Every attempt looked correct in a screenshot and
+felt wrong in the hand. The shape was right. The timing was right. It still read
+as a web animation pretending to be a native one.
+
+The problem was that I was animating a duration.
+
+## What a duration actually promises
+
+When you write `transition: all 300ms ease-out`, you are making a hard promise to
+the browser. This change will take exactly 300 milliseconds, no matter what
+happened a moment ago and no matter how far it has to travel.
+
+That promise is fine for a fade. It falls apart the second something can be
+interrupted.
+
+```css
+.island {
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+Expand the island, then collapse it halfway through the expansion. The browser
+restarts the clock. The element stops dead, forgets it was moving, and begins a
+fresh 300ms journey back. Physical objects do not do that. A thing in motion
+carries its velocity into whatever happens next.
+
+<Callout tone="note" title="The tell">
+If an animation looks fine on a slow, deliberate click and looks broken when you
+mash the button, you are animating a duration.
+</Callout>
+
+## What a spring promises instead
+
+A spring makes no promise about time at all. You describe the forces and the
+system works out how long it needs.
+
+```tsx title="src/components/Island.tsx" {6-10}
+import { motion } from "motion/react";
+
+<motion.div
+  layout
+  animate={{ width: open ? 320 : 128 }}
+  transition={{
+    type: "spring",
+    stiffness: 420,
+    damping: 24,
+    mass: 0.75,
+  }}
+/>
+```
+
+Three numbers, and none of them is a duration.
+
+| Knob | What it means | What happens if you raise it |
+| --- | --- | --- |
+| `stiffness` | How hard the spring pulls toward the target | Snappier, arrives sooner |
+| `damping` | How much the motion is resisted | Less overshoot, eventually none |
+| `mass` | How heavy the thing feels | Slower to start, slower to stop |
+
+Interrupt a spring and it does the obvious thing. Current velocity becomes the
+starting velocity of the new motion. The element never stops, never resets, and
+never announces that a state machine changed underneath it.
+
+### Tuning without guessing
+
+Most spring tuning advice tells you to fiddle until it feels good. That works,
+but it is slow, and you end up unable to explain your own numbers. A faster loop
+is to fix one variable at a time.
+
+1. Set `damping` high enough that there is no visible bounce, around 40.
+2. Raise `stiffness` until the motion arrives as fast as you want.
+3. Lower `damping` until you get exactly as much overshoot as the object deserves.
+4. Only touch `mass` if the thing should feel physically heavy.
+
+Step 3 is where the character lives. A notification pill should overshoot a
+little, because it is small and light and arriving in a hurry. A full sheet
+sliding up should not overshoot at all, because nothing that large moves like
+that.
+
+> Overshoot is not decoration. It is a claim about how much the object weighs.
+
+## Where durations still win
+
+I am not arguing springs everywhere. Springs are wrong whenever the animation is
+not about an object moving through space.
+
+- Opacity. A fade has no position, no velocity, and nothing to overshoot.
+- Colour. Same reason.
+- Anything that must sync to an external clock, like a progress bar or a video.
+- Long, deliberately slow reveals where you actually want a guaranteed duration.
+
+On this site the route transition is a flat `0.32s` opacity fade, and the nav
+pill that slides between sections is a spring. That split is not inconsistent.
+One is a cross fade, the other is an object moving.
+
+## The thing I actually learned
+
+Good motion is not about picking a nicer easing curve. It is about deciding
+whether the thing you are animating is an object or an effect, and then using the
+model that matches. Once I stopped asking how long the island should take and
+started asking how heavy it was, it took about ten minutes to get right.
+
+The code is on [GitHub](https://github.com/satyam-mishra-pce) and the demo is
+[here](https://dynamic-island-react.vercel.app).

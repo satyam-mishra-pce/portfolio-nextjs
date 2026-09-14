@@ -1,46 +1,77 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { ProgressiveBlur } from "./ProgressiveBlur";
 
-const links = [
-  { id: "work", label: "Work" },
-  { id: "skills", label: "Skills" },
-  { id: "experience", label: "Experience" },
-  { id: "education", label: "Education" },
-  { id: "contact", label: "Contact" },
+/**
+ * Items with `id` are landing page sections. Items with `href` are real routes.
+ * On the landing page the section links stay as bare hashes and an observer
+ * drives the slab; anywhere else they become `/#id` and the slab follows the
+ * current pathname instead.
+ */
+type NavLink = { key: string; label: string; id?: string; href?: string };
+
+const links: NavLink[] = [
+  { key: "work", label: "Work", id: "work" },
+  { key: "skills", label: "Skills", id: "skills" },
+  { key: "experience", label: "Experience", id: "experience" },
+  { key: "blogs", label: "Writing", href: "/blogs" },
+  { key: "education", label: "Education", id: "education" },
+  { key: "contact", label: "Contact", id: "contact" },
 ];
 
-const observedSections = [{ id: "top", label: "Hero" }, ...links];
+const sections = [
+  { id: "top" },
+  ...links.filter((l) => l.id).map((l) => ({ id: l.id as string })),
+];
 
 export default function Nav() {
-  const [active, setActive] = useState<string>("");
+  const pathname = usePathname();
+  const onLanding = pathname === "/";
+
+  const [observed, setObserved] = useState("");
   const listRef = useRef<HTMLUListElement | null>(null);
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [slab, setSlab] = useState({ left: 0, width: 0, opacity: 0 });
   const reduceMotion = useReducedMotion();
 
+  // Off the landing page the route decides what is active, so the slab is
+  // correct on first paint with no observer and no flash.
+  const routeActive = useMemo(() => {
+    if (onLanding) return "";
+    const match = links.find(
+      (l) => l.href && (pathname === l.href || pathname.startsWith(`${l.href}/`)),
+    );
+    return match?.key ?? "";
+  }, [onLanding, pathname]);
+
+  const active = onLanding ? observed : routeActive;
+
   useEffect(() => {
+    if (!onLanding) return;
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            setActive(e.target.id === "top" ? "" : e.target.id);
+            setObserved(e.target.id === "top" ? "" : e.target.id);
           }
         });
       },
-      { rootMargin: "-45% 0px -50% 0px" }
+      { rootMargin: "-45% 0px -50% 0px" },
     );
 
-    observedSections.forEach((section) => {
+    sections.forEach((section) => {
       const el = document.getElementById(section.id);
       if (el) io.observe(el);
     });
 
     return () => io.disconnect();
-  }, []);
+  }, [onLanding]);
 
   useEffect(() => {
     const syncSlab = () => {
@@ -49,7 +80,7 @@ export default function Nav() {
 
       if (!activeItem || !list) {
         setSlab((current) =>
-          current.opacity === 0 ? current : { ...current, opacity: 0 }
+          current.opacity === 0 ? current : { ...current, opacity: 0 },
         );
         return;
       }
@@ -58,8 +89,8 @@ export default function Nav() {
       const listRect = list.getBoundingClientRect();
 
       setSlab({
-        left: itemRect.left - listRect.left - 16,
-        width: itemRect.width + 32,
+        left: itemRect.left - listRect.left - 14,
+        width: itemRect.width + 28,
         opacity: 1,
       });
     };
@@ -68,6 +99,9 @@ export default function Nav() {
     window.addEventListener("resize", syncSlab);
     return () => window.removeEventListener("resize", syncSlab);
   }, [active]);
+
+  const hrefFor = (l: NavLink) =>
+    l.href ?? (onLanding ? `#${l.id}` : `/#${l.id}`);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -83,7 +117,11 @@ export default function Nav() {
 
       <nav className="relative z-20 flex items-center justify-between px-6 py-3 md:px-9">
         {/* left — wordmark */}
-        <a href="#top" className="group flex items-center gap-3" onClick={() => setActive("")}>
+        <Link
+          href={onLanding ? "#top" : "/"}
+          className="group flex items-center gap-3"
+          onClick={() => setObserved("")}
+        >
           <span className="relative h-7 w-7 overflow-hidden rounded-full bg-ink-soft ring-1 ring-ink-line transition-transform duration-300 group-hover:scale-95">
             <Image
               src="/me-fg.png"
@@ -96,12 +134,12 @@ export default function Nav() {
           <span className="text-[15px] font-medium tracking-tight text-ivory">
             Satyam
           </span>
-        </a>
+        </Link>
 
         {/* center — links */}
         <ul
           ref={listRef}
-          className="absolute left-1/2 isolate hidden h-10 -translate-x-1/2 items-center gap-8 md:flex"
+          className="absolute left-1/2 isolate hidden h-10 -translate-x-1/2 items-center gap-5 md:flex lg:gap-8"
         >
           <motion.span
             aria-hidden
@@ -125,31 +163,31 @@ export default function Nav() {
             }
           />
           {links.map((l) => (
-            <li key={l.label} className="relative z-10">
-              <a
+            <li key={l.key} className="relative z-10">
+              <Link
                 ref={(node) => {
-                  itemRefs.current[l.id] = node;
+                  itemRefs.current[l.key] = node;
                 }}
-                href={`#${l.id}`}
+                href={hrefFor(l)}
                 className={`relative z-10 inline-flex h-10 items-center text-[15px] transition-colors duration-300 ${
-                  active === l.id
+                  active === l.key
                     ? "text-ivory"
                     : "text-ivory-dim hover:text-ivory"
                 }`}
               >
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
 
         {/* right — CTA */}
-        <a
-          href="#contact"
+        <Link
+          href={onLanding ? "#contact" : "/#contact"}
           className="flex h-8 items-center rounded-full bg-ivory px-4 text-[13px] font-medium text-ink transition-colors duration-300 hover:bg-white"
         >
           Get in touch
-        </a>
+        </Link>
       </nav>
     </header>
   );

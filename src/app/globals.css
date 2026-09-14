@@ -163,6 +163,50 @@ body::-webkit-scrollbar,
   color: var(--color-ivory-faint);
 }
 
+/* ─────────────────────────  PILLS  ──────────────────────────── */
+/* One geometry for every pill shaped control on the site, taken from the
+   "Get in touch" nav CTA. Tags, filters and buttons all sit on this so they
+   line up when they appear in the same row. Body font, never mono. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+.pill-quiet {
+  background: rgba(233, 233, 238, 0.06);
+  color: var(--color-ivory-dim);
+}
+.pill-quiet:hover {
+  background: rgba(233, 233, 238, 0.12);
+  color: var(--color-ivory);
+}
+.pill-solid {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+.pill-solid:hover {
+  background: #fff;
+}
+/* The trailing number on a filter. Muted by colour only, so it keeps the
+   same size and face as the label beside it. */
+.pill-count {
+  color: var(--color-ivory-faint);
+  font-variant-numeric: tabular-nums;
+}
+.pill-solid .pill-count {
+  color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+
 /* lime under-glow for links */
 .link-underline {
   background-image: linear-gradient(var(--color-lime), var(--color-lime));
@@ -256,4 +300,241 @@ body::-webkit-scrollbar,
 }
 .marquee {
   animation: marquee 38s linear infinite;
+}
+
+/* ──────────────────────  READING PROGRESS  ───────────────────── */
+/* Same scroll-driven CSS technique as the nav backdrop above. No scroll
+   listener, no JS. Browsers without scroll-timeline leave it at scaleX(0),
+   which simply means no bar rather than a broken one. */
+.read-progress {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: var(--color-ivory);
+}
+
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes read-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ────────────────────────  BLOG PROSE  ───────────────────────── */
+/* Hand rolled rather than @tailwindcss/typography, so headings reuse the same
+   Instrument Serif italic and spacing rhythm as the landing sections instead of
+   fighting a plugin's defaults. */
+.prose-ink {
+  color: var(--color-ivory-dim);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.prose-ink > *:first-child { margin-top: 0; }
+.prose-ink > *:last-child { margin-bottom: 0; }
+
+.prose-ink p {
+  margin-block: 0 1.35em;
+  max-width: 68ch;
+}
+
+.prose-ink h2,
+.prose-ink h3,
+.prose-ink h4 {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-ivory);
+  scroll-margin-top: 6rem;
+}
+
+.prose-ink h2 {
+  margin-block: 2.4em 0.7em;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.prose-ink h3 {
+  margin-block: 2em 0.6em;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.prose-ink h4 {
+  margin-block: 1.8em 0.5em;
+  font-size: 1.125rem;
+}
+
+/* Anchor affordance on hover, kept out of the flow so it never shifts text. */
+.prose-ink :is(h2, h3) {
+  position: relative;
+}
+.prose-ink :is(h2, h3) > a[href^="#"]::before {
+  content: "#";
+  position: absolute;
+  left: -1.1em;
+  color: var(--color-ivory-faint);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.prose-ink :is(h2, h3):hover > a[href^="#"]::before { opacity: 1; }
+
+.prose-ink strong {
+  color: var(--color-ivory);
+  font-weight: 550;
+}
+
+.prose-ink em { font-style: italic; }
+
+.prose-ink :is(ul, ol) {
+  margin-block: 0 1.35em;
+  padding-left: 1.35em;
+  max-width: 68ch;
+}
+.prose-ink ul { list-style: none; padding-left: 1.1em; }
+.prose-ink ol { list-style: decimal; }
+.prose-ink li { margin-block: 0.4em; }
+.prose-ink li::marker { color: var(--color-ivory-faint); }
+
+.prose-ink ul > li {
+  position: relative;
+}
+.prose-ink ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1em;
+  top: 0.78em;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-ivory-faint);
+}
+
+.prose-ink :is(ul, ol) :is(ul, ol) { margin-block: 0.4em; }
+
+/* Pull quote rather than a bordered box. The display face does the lifting,
+   which is how the landing sections already mark a change of voice. */
+.prose-ink blockquote {
+  margin-block: 2.2em;
+  padding-left: 1.25em;
+  border-left: 1px solid var(--color-ink-line);
+  color: var(--color-ivory);
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1.45rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  max-width: 40ch;
+}
+.prose-ink blockquote p { margin-bottom: 0.6em; }
+.prose-ink blockquote p:last-child { margin-bottom: 0; }
+
+.prose-ink hr {
+  margin-block: 3em;
+  border: 0;
+  border-top: 1px solid var(--color-ink-line);
+}
+
+/* Inline code. The :not() keeps this off tokens inside highlighted blocks. */
+.prose-ink :not(pre) > code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.375rem;
+  background: rgba(233, 233, 238, 0.07);
+  color: var(--color-ivory);
+}
+
+.prose-ink pre {
+  overflow-x: auto;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink-line);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  tab-size: 2;
+}
+.prose-ink pre code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  display: grid; /* one row per line, so highlights can span the full width */
+  background: none;
+  padding: 0;
+}
+
+.prose-ink pre code [data-line] {
+  padding-inline: 1.25rem;
+  margin-inline: -1.25rem;
+  border-left: 1px solid transparent;
+}
+.prose-ink pre code [data-highlighted-line] {
+  background: rgba(233, 233, 238, 0.055);
+  border-left-color: var(--color-ivory-faint);
+}
+.prose-ink [data-highlighted-chars] {
+  background: rgba(233, 233, 238, 0.12);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.25em;
+}
+
+/* Filename header on ```ts title="src/lib/blog.ts". Mono is correct here:
+   it is a real file path, not decoration. */
+.prose-ink [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: var(--color-ivory-faint);
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink-line);
+  border-bottom: 0;
+  border-radius: 1rem 1rem 0 0;
+  padding: 0.65rem 1.25rem;
+}
+.prose-ink [data-rehype-pretty-code-title] + div pre {
+  border-radius: 0 0 1rem 1rem;
+}
+.prose-ink [data-rehype-pretty-code-title] + div { margin-top: 0; }
+.prose-ink figure { margin-block: 1.75em; }
+
+.prose-ink table {
+  width: 100%;
+  margin-block: 1.9em;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  text-align: left;
+}
+.prose-ink :is(th, td) {
+  padding: 0.7em 1em 0.7em 0;
+  border-bottom: 1px solid var(--color-ink-line);
+  vertical-align: top;
+}
+.prose-ink th {
+  color: var(--color-ivory);
+  font-weight: 500;
+}
+
+.prose-ink sup a {
+  font-size: 0.75em;
+  color: var(--color-ivory);
+  text-decoration: none;
+}
+.prose-ink .footnotes {
+  margin-top: 3.5em;
+  padding-top: 1.75em;
+  border-top: 1px solid var(--color-ink-line);
+  font-size: 0.925rem;
+  color: var(--color-ivory-faint);
+}
+.prose-ink .footnotes h2 {
+  font-size: 0.7rem;
+  font-family: var(--font-mono), monospace;
+  font-style: normal;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ivory-faint);
+  margin-block: 0 1em;
 }

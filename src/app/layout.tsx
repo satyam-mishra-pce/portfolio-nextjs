@@ -82,6 +82,9 @@ export const metadata: Metadata = {
   classification: "Portfolio, Software Engineering, Full Stack Development",
   alternates: {
     canonical: "/",
+    types: {
+      "application/rss+xml": `${siteUrl}/blogs/rss.xml`,
+    },
   },
   manifest: "/manifest.webmanifest",
   icons: {

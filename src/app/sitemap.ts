@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { experience } from "@/lib/data";
+import { getAllPosts, getAllTags } from "@/lib/blog";
 import { siteUrl } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
+  const posts = getAllPosts().filter((p) => !p.draft);
 
   return [
     {
@@ -17,6 +19,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    {
+      url: `${siteUrl}/blogs`,
+      lastModified: posts[0] ? new Date(posts[0].updated ?? posts[0].date) : lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    },
+    ...posts.map((post) => ({
+      url: `${siteUrl}/blogs/${post.slug}`,
+      lastModified: new Date(post.updated ?? post.date),
+      changeFrequency: "yearly" as const,
+      priority: 0.7,
+    })),
+    ...getAllTags().map(({ tag }) => ({
+      url: `${siteUrl}/blogs/tag/${encodeURIComponent(tag.toLowerCase())}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.4,
     })),
   ];
 }
