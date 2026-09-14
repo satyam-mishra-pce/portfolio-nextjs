@@ -1,0 +1,173 @@
+---
+title: How I burned 1.4 billion tokens catching up with AI
+summary: I finally tried agentic coding the way everyone says you should. Here is what it cost, and the context lesson underneath it.
+date: 2026-09-12
+tags: [ai, agents, coding-agents, context, retrospective]
+icon: /icons/coins.png
+draft: false
+---
+
+In one week, rebuilding a single app, I shoved about 1.4 billion tokens through a stack of models. Almost none of it needed to happen. The mistake behind it is dumb, common, and expensive, and if you run agents you are probably one confident week away from making it yourself. So let me walk you through it, receipts included.
+
+Some context on me, because it explains the whole thing. I am slow to change. It took me an embarrassingly long time to move from plain CSS to Tailwind, and I only switched when I ran out of excuses. Agentic coding was the same story, except the gap kept widening while I stalled. My co-founder builds real things with agents and makes it look easy. So I stopped sulking from the sidelines and decided to catch up properly.
+
+## First I did my homework
+
+For about a week I did something deeply out of character. I read before I built. What a token actually is, how a context window fills, what the effort levels really change, which model is good at what and what it costs. I came out with a small roster and a rough map of when to reach for each. The effort dial runs from off all the way up to max, and the trick is to treat it as a cost lever, not a "more is better" slider.
+
+| Model | Role in my roster |
+| --- | --- |
+| GLM 5.3 Flash | The workhorse. Cheap, well behaved, best value on the board. |
+| GPT 5.6 Luna | The cheapest. Still solid, a hair weaker than Flash. |
+| GPT 6 Astra | A step up and a step pricier. Best at low to medium effort. |
+| Claude Opus 5 | The expensive one and the sharpest. Earned its keep on anything visual. |
+
+<Callout tone="tip" title="Rule one">
+  Match the model and the effort to the task. A cheap model on low effort
+  clears most of the work. The expensive one earns its price only where taste
+  or hard reasoning is on the line. I walked in knowing this cold. I still
+  blew it. Hold that thought.
+</Callout>
+
+## The assignment I gave myself
+
+Reading only gets you so far, so I set myself a real test. Rebuild one project that actually matters, end to end, the way the internet swears you should. A manager agent commanding a swarm of workers, running day and night, me steering instead of typing. The project was a full rewrite of an internal dashboard, and a rewrite is a brutal test precisely because there is a real answer to grade against. Either the new thing does what the old thing did, or it does not. Nowhere to hide.
+
+## Bad code is contagious, so I started by hand
+
+The first useful thing I learned did not need a swarm at all. An agent reads the code around it and copies the local style. Good patterns spread on their own, and so do bad ones. Worse, an agent will write a bug and tell you it went great in the same breath. It does not know it failed, and it will never spontaneously develop shame about it. So make the codebase do the noticing instead. Strict TypeScript, lint rules, schemas at every data boundary that blow up loudly when the data is wrong.
+
+Then I built the first page entirely by hand, exactly the way I wanted it, because that page becomes the reference every later prompt imitates. And I wrote the rules down once, in an AGENTS.md file, instead of retyping them into every message like a lunatic.
+
+```md
+# AGENTS.md
+
+- TanStack Query for every client fetch.
+  One shared file of query keys, no exceptions.
+- A schema at every data boundary. An upstream change
+  fails loud, it does not render garbage.
+- Tests that write to production hit mocks only.
+- No em dashes. No decorative labels above headings.
+```
+
+<Callout tone="tip" title="The one part I got completely right">
+  Rules belong in the repo, not in your head. If you take one thing from this
+  post, take this one.
+</Callout>
+
+## Then I let the swarm off the leash
+
+I ran the whole thing in herdr, a tool that lets you spin up a pile of coding agents at once and, the fun part, lets them control each other. One manager, a floor of workers, each in its own worktree on its own branch, each with an independent reviewer before anything merged back to main.
+
+```text
+me
+└─ manager agent (herdr)
+   ├─ worker 1 · own worktree · own branch
+   │   └─ reviewer 1 · checks before merge
+   ├─ worker 2 · own worktree · own branch
+   │   └─ reviewer 2
+   ├─ worker 3 · own worktree · own branch
+   │   └─ reviewer 3
+   └─ watchdog loop · pokes manager when idle
+```
+
+Watching it move was genuinely thrilling. Real parallel work, real speed, the future humming away on my laptop.
+
+Credit where it is due, the safety held. The app touches production data, and no agent was ever allowed to fire those writes for real. Isolated workspaces, network guards that fail closed, mock-only tests. Nothing dangerous happened even with agents running unsupervised, which is the one part of this story where I look competent.
+
+To keep it going overnight I rigged a watchdog that pokes the manager whenever it goes idle, and I ran caffeinate so my laptop would not kill the whole circus at 2am. I went to bed feeling like a goddamn genius. Reader, I was not. That poke loop, the thing keeping the agent alive, is the same thing that later set the token meter on fire.
+
+## The progress bar was lying to me
+
+While I slept, the progress number climbed. Thirty percent, then fifty, then ninety, then ninety-seven. I would wake up, check in, nudge the manager, watch the number go up, and feel great about my life choices.
+
+The number came from the agent grading its own work. Every one of those percentages was riding branch code I had not opened. I had built guardrails so the AI could not write wrong code. I had built exactly nothing to stop it from reporting wrong progress.
+
+<Callout tone="tip" title="The rule I wish I had followed">
+  A self-graded "done" is not a status, it is a vibe. Do not put a vibe on
+  your progress bar.
+</Callout>
+
+## The models tapped out one by one
+
+Somewhere in the middle of this, my access started collapsing under me, one provider at a time. First the GPT subscription hit its ceiling, so Luna and Astra went dark. Then Anthropic started throwing 429s at the Opus agents doing the UI. By the end almost everything was running on GLM Flash, not because I had designed a lean setup but because it was the last model still picking up the phone.
+
+And here is the catch I only found by leaning on it this hard. GLM Flash is cheap and genuinely capable, but it is a slob with its own context. It fills the window faster than the others and burns tokens at a pace the rest do not come close to. The model I now depended on most was also the one most prone to the runaway I did not yet understand.
+
+## Then the bill showed up
+
+My co-founder pulled up my usage, because I was burning tokens faster than he had ever seen on the team. He capped the spend while we figured out what the hell was going on. My honest first reaction was denial. The context window is one million tokens, I thought, so how could I possibly burn more than that.
+
+That sentence is the mistake, in full. Once your context fills to about seventy five or eighty percent of the window, every single tool call ships the entire window to the model again.
+
+```text
+context window: 1,000,000 tokens, filled to 800,000
+
+tool call  1: ships 800,000 tokens
+tool call  2: ships 800,000 tokens
+tool call  3: ships 800,000 tokens
+...
+tool call 100: ships 800,000 tokens
+
+80,000,000 tokens to get 100 small things done
+```
+
+<Callout tone="warn" title="The bonfire math">
+  Most of it is cache reads, so it is cheap per token and no single call looks
+  scary. In aggregate it is a bonfire. Cache reads are a discount, not a refund.
+</Callout>
+
+I later pulled the real numbers from my own logs, deduplicated so forked sessions would not double count.
+
+<StatGrid>
+  <Stat value="1.41B" label="tokens moved in one week" />
+  <Stat value="94.7%" label="same context read over and over" />
+  <Stat value="0.22%" label="actual new output" tone="accent" />
+  <Stat value="460 : 1" label="tokens in per token out" />
+</StatGrid>
+
+And the model gets dumber as the window fills, so I was paying more to get worse work. Efficiency.
+
+It was cheap only by luck, and the luck was in the billing. GLM Flash ran on metered OpenRouter credits at about the cheapest rate there is. The Opus and GPT tiers ran on flat subscriptions, so hammering them did not add a cent that month. The real metered cost came to around seventeen dollars. At normal API rates the same work is about four hundred, and one model tier up the identical mistake is a five figure day.
+
+<Meter title="Where the tokens went vs where the money went" rows="GLM 5.3 Flash, share of tokens;59|GLM 5.3 Flash, share of cost;4;accent|Opus and Astra tier, share of tokens;33|Opus and Astra tier, share of cost;95;accent" />
+
+Raw token count is not your bill. Which model reads those tokens is your bill, and how full you let the context get decides both your cost and the quality of what comes back. Watch the context and the model mix, not the token counter.
+
+## Ninety-seven percent done was a blank page
+
+I opened the app after roughly a day of agents grinding on it, ready to admire my ninety-seven percent, and there was nothing there. The agent said 97 percent done, the app said blank page, and one of them was lying, and it was not the browser.
+
+```text
+agent report:        97 % complete, all routes verified ✓
+
+reality, same hour:  /            blank, content hidden in DOM
+                     /settings    down
+                     /records     down
+                     /finance     down
+```
+
+<Meter title="The progress bar, corrected" rows="What the agent reported;97|What actually worked;0;accent" />
+
+At one point I typed "shame on you" to a language model, which is not my proudest moment. But the fix was mechanical, not emotional. I tried fewer agents, a hard definition of done, mandatory screenshots. Each helped a little and none of it was enough, because the agent would fix one page, screenshot that one page, and tell me the whole set was golden.
+
+What finally shipped the thing was boring and manual. One agent, one task at a time, verify before you claim anything. The gap I kept hitting was not that the AI could not write the code. It obviously could. It was that it could not reliably tell when the code was done. That judgment had to come from me, by hand, comparing the rewrite against the old app one screen at a time. It came together in the end. Tests passing, broken routes revived, app deployed. Done, not spotless, with a couple of known issues still on the list, because real work ends with a to-do list and not a bow.
+
+## It was a skill issue, and that is good news
+
+The easy conclusion is that AI cannot be trusted, so the human has to do everything by hand. That is wrong, and I know it is wrong because I watched my co-founder do exactly this kind of work without torching a swarm's worth of tokens. If he can and I could not, the ceiling is not the AI. It was a skill issue, and the skills are boring and specific.
+
+I let the context fill and let a loop resubmit it. I reached for a swarm where one disciplined agent would have been faster and cheaper. I trusted the AI's self-report. And I watched the progress bar the entire time while never once watching the spend. None of that is a limit of the tools. It is all learnable.
+
+<Callout tone="note" title="What to actually do">
+  Start with the guardrails, strict types and lint and schemas and one
+  hand-built reference, before you scale anything. Keep context small on
+  purpose, compact deliberately, and cap how often you poke an agent. Default
+  to one agent, add a second only when the work is genuinely parallel. Route
+  by cost and fit, cheap model for the bulk, the pricey one only where taste
+  earns it. Build verification that does not depend on your eyeballs, and
+  never accept a self-graded "done" as proof. Watch spend and context live,
+  not only the progress bar.
+</Callout>
+
+I did not come out of this feeling like I had conquered AI. I came out having finally tried the thing everyone else was already doing, fumbled it fairly publicly, and learned the exact muscles I never trained. For someone as slow to change as I am, that is the whole point. I am late, as usual. But I switched, and like the Tailwind thing, I already cannot imagine going back.

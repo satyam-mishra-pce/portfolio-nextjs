@@ -7,6 +7,8 @@ import type { ComponentPropsWithoutRef } from "react";
 import Pre from "./Pre";
 import Callout from "./Callout";
 import Figure from "./Figure";
+import StatGrid, { Stat } from "./StatGrid";
+import Meter from "./Meter";
 
 // Shiki runs here, at build time. The browser gets plain highlighted markup and
 // zero highlighting JavaScript. keepBackground is off so the block inherits the
@@ -40,6 +42,9 @@ const components = {
   pre: Pre,
   Callout,
   Figure,
+  StatGrid,
+  Stat,
+  Meter,
 };
 
 export default function Mdx({ source }: { source: string }) {
