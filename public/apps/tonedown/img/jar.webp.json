@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: rendered for the website, not generated. A swear jar built in code (scripts/site-jar.py) and path-traced with Blender 4.5 (Cycles), with the app icon's porcelain and coral glow: a glass jar, a porcelain lid whose coin slot glows coral, and 132 silver coins dropped in with rigid body physics. Rendered by scripts/render-site-jar.sh, faded to black at the bottom edge and converted to WebP with cwebp -q 84. No imported models, textures or generated images.",
+  "createdAt": "2026-12-14T06:12:05.000Z"
+}

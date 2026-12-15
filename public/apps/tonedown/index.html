@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ToneDown: swearing, bleeped before you hear it</title>
+  <meta name="description" content="ToneDown is an open-source Mac app. It listens a moment ahead of your speakers and bleeps swearing in every app. The listening happens on your Mac.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://www.satyx.dev/apps/tonedown">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.satyx.dev/apps/tonedown">
+  <meta property="og:site_name" content="satyx.dev">
+  <meta property="og:title" content="ToneDown: swearing, bleeped before you hear it">
+  <meta property="og:description" content="An open-source Mac app that bleeps swearing in every app before it reaches your speakers.">
+  <link rel="icon" href="/apps/tonedown/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/apps/tonedown/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/apps/tonedown/apple-touch-icon.png">
+  <link rel="stylesheet" href="/apps/tonedown/styles.css">
+  <script>
+    document.documentElement.className = 'js';
+    // Apple devices draw the page in their system font, so only fetch Geist where it will be used.
+    if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) {
+      var f = document.createElement('link');
+      f.rel = 'preload'; f.as = 'font'; f.type = 'font/woff2'; f.href = '/apps/tonedown/fonts/geist.woff2'; f.crossOrigin = '';
+      document.head.appendChild(f);
+    }
+  </script>
+  <script src="/apps/tonedown/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- The menu bar glyph (Sources/ToneDown/QuoteGlyph.swift), as a template. -->
+  <symbol id="glyph" viewBox="0 0 18 16" fill="currentColor">
+    <path d="M1 4.25C1 2.5 2.3 1.15 5 1C3.8 1.65 3.3 2.35 3.827 2.871C4.473 3.375 4.682 4.259 4.332 4.999C3.981 5.739 3.165 6.137 2.366 5.957C1.568 5.778 1 5.069 1 4.25Z"/>
+    <path d="M6 4.25C6 2.5 7.3 1.15 10 1C8.8 1.65 8.3 2.35 8.827 2.871C9.473 3.375 9.682 4.259 9.332 4.999C8.981 5.739 8.165 6.137 7.366 5.957C6.568 5.778 6 5.069 6 4.25Z"/>
+    <path d="M12 11.25C12 13 10.7 14.35 8 14.5C9.2 13.85 9.7 13.15 9.173 12.629C8.527 12.125 8.318 11.241 8.668 10.501C9.019 9.761 9.835 9.363 10.634 9.543C11.432 9.722 12 10.431 12 11.25Z"/>
+    <path d="M17 11.25C17 13 15.7 14.35 13 14.5C14.2 13.85 14.7 13.15 14.173 12.629C13.527 12.125 13.318 11.241 13.668 10.501C14.019 9.761 14.835 9.363 15.634 9.543C16.432 9.722 17 10.431 17 11.25Z"/>
+    <path d="M1.75 7L16.25 7C16.664 7 17 7.336 17 7.75C17 8.164 16.664 8.5 16.25 8.5L1.75 8.5C1.336 8.5 1 8.164 1 7.75C1 7.336 1.336 7 1.75 7Z"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></symbol>
+  <symbol id="i-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.6c0-.8.9-1.3 1.6-.9l9.4 6.4c.6.4.6 1.4 0 1.8l-9.4 6.4c-.7.5-1.6 0-1.6-.9z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 7 10 10"/><path d="M17 7 7 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c1.6 0 1.6-5 3.2-5s1.6 10 3.2 10 1.6-10 3.2-10 1.6 10 3.2 10 1.6-10 3.2-10 1.6 5 3.2 5"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5.5" width="15" height="10" rx="1.8"/><path d="M2.5 18.5h19"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16v-3.5a7.5 7.5 0 0 1 15 0V16"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/></symbol>
+  <symbol id="i-display" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9.5 20.5h5"/><path d="M12 16.5v4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5-5 4.5 5 4.5"/><path d="m15.5 7.5 5 4.5-5 4.5"/></symbol>
+  <!-- The menu's status icons: listening live, reading a file ahead, following captions. -->
+  <symbol id="i-ear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.5a5 5 0 0 1 10 0c0 2.6-1.6 3.7-2.7 4.7-1 .9-1.3 1.8-1.3 3a3 3 0 0 1-5.6 1.5"/><path d="M10 9.6a2 2 0 0 1 4 0c0 1.1-.8 1.6-1.4 2.1"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 20.5h-4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h6l5 5v2"/><path d="M13.5 3.5v5h5"/><circle cx="16" cy="16" r="2.9"/><path d="m18.1 18.1 2.4 2.4"/></symbol>
+  <symbol id="i-captions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.2 3.3v-3.3H5.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><path d="M7.5 9.5h4"/><path d="M14 9.5h2.5"/><path d="M7.5 12.5h9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v5"/><path d="M12 16.2h.01"/></symbol>
+</svg>
+
+<header class="nav theme-dark" data-nav>
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="ToneDown, back to top">
+      <img class="brand-mark" src="/apps/tonedown/img/app-icon.webp" width="26" height="26" alt=""><span>ToneDown</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#words">Your words</a>
+      <a href="#family">Family</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn sm quiet nav-donate" href="#jar">Pricing</a>
+      <a class="btn sm primary" href="#" data-link="download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero theme-dark" id="top" data-theme="dark">
+    <h1 class="display hero-title">
+      <span class="ln">Swearing, bleeped</span>
+      <span class="ln">before you hear it.</span>
+    </h1>
+    <p class="lede hero-lede">ToneDown listens a moment ahead of your speakers. When someone swears in any app on your Mac, <strong>you hear a beep instead.</strong></p>
+    <div class="cta-row hero-cta">
+      <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+      <a class="link" href="#how">See how it works<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    </div>
+    <p class="fine hero-fine">$19 once, and open source. Needs macOS Tahoe 26 and an Apple silicon Mac.</p>
+
+    <figure class="stage hero-stage" data-hero>
+      <div class="line" data-line>
+        <canvas role="img" aria-label="Illustration of ToneDown at work. Sound flows in on the right, where ToneDown listens. It reads the words and marks swearing in coral. A fifth of a second later, at the playing head, the marked words come out as beeps."></canvas>
+        <span class="tag tag-play" data-head="play">Playing</span>
+        <span class="tag tag-band" data-band>0.2 s</span>
+        <span class="tag tag-listen" data-head="listen"><span class="live" aria-hidden="true"></span>Listening</span>
+      </div>
+      <div class="caption-row">
+        <span class="caption-label">You hear</span>
+        <p class="caption" data-caption aria-hidden="true"></p>
+        <button class="sound" type="button" aria-pressed="false" data-sound>
+          <svg class="i" aria-hidden="true"><use href="#i-sound-off"/></svg><span>Sound off</span>
+        </button>
+      </div>
+    </figure>
+    <p class="stage-note">Illustration, at ToneDown's 0.2 second delay.</p>
+  </section>
+
+  <!-- Everywhere -->
+  <section class="section everywhere theme-light" id="everywhere" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">One switch. Every app.</h2>
+    </header>
+    <div class="bento">
+      <article class="tile tile-apps span-2 reveal">
+        <p class="apps-lead">Bleeps swearing in</p>
+        <p class="cycler" data-cycler><span class="cycler-word">YouTube</span></p>
+        <p class="copy"><strong>It works on your Mac's sound,</strong> not inside one app. Browsers, streaming, music, podcasts and games all pass through it first.</p>
+      </article>
+
+      <article class="tile tile-mode reveal" data-mode-tile data-mode="beep">
+        <div class="tile-body">
+        <div class="mode-visual">
+          <svg viewBox="0 0 320 120" aria-hidden="true">
+            <g class="mv-bars" fill="currentColor">
+              <rect x="6" y="50" width="5" height="20" rx="2.5"/><rect x="16" y="38" width="5" height="44" rx="2.5"/><rect x="26" y="30" width="5" height="60" rx="2.5"/><rect x="36" y="44" width="5" height="32" rx="2.5"/><rect x="46" y="24" width="5" height="72" rx="2.5"/><rect x="56" y="36" width="5" height="48" rx="2.5"/><rect x="66" y="46" width="5" height="28" rx="2.5"/><rect x="76" y="34" width="5" height="52" rx="2.5"/><rect x="86" y="52" width="5" height="16" rx="2.5"/>
+              <rect x="229" y="48" width="5" height="24" rx="2.5"/><rect x="239" y="32" width="5" height="56" rx="2.5"/><rect x="249" y="40" width="5" height="40" rx="2.5"/><rect x="259" y="26" width="5" height="68" rx="2.5"/><rect x="269" y="42" width="5" height="36" rx="2.5"/><rect x="279" y="34" width="5" height="52" rx="2.5"/><rect x="289" y="50" width="5" height="20" rx="2.5"/><rect x="299" y="40" width="5" height="40" rx="2.5"/><rect x="309" y="54" width="5" height="12" rx="2.5"/>
+            </g>
+            <rect class="mv-slot" x="100" y="22" width="120" height="76" rx="22"/>
+            <path class="mv-sine" d="M112 60 C115 60 115 34 118 34 S121 86 124 86 S127 34 130 34 S133 86 136 86 S139 34 142 34 S145 86 148 86 S151 34 154 34 S157 86 160 86 S163 34 166 34 S169 86 172 86 S175 34 178 34 S181 86 184 86 S187 34 190 34 S193 86 196 86 S199 34 202 34 S205 60 208 60"/>
+            <text class="mv-shh" x="160" y="67" text-anchor="middle">shh</text>
+          </svg>
+        </div>
+        <div class="mode-controls">
+          <div class="segmented" role="radiogroup" aria-label="Replace caught words with">
+            <button type="button" role="radio" aria-checked="true" data-set-mode="beep">Beep</button>
+            <button type="button" role="radio" aria-checked="false" data-set-mode="silence">Silence</button>
+          </div>
+          <button class="btn sm play-beep" type="button" data-play-beep><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Hear it</span></button>
+          <span class="sr" aria-live="polite" data-mode-said></span>
+        </div>
+        </div>
+        <p class="copy"><strong>Beep or silence.</strong> A beep at the pitch and volume you pick, or a clean gap where the word was.</p>
+      </article>
+
+      <article class="tile tile-delay reveal" data-delay-tile>
+        <div class="tile-body">
+        <div class="delay-visual" aria-hidden="true">
+          <div class="dv-strip">
+            <div class="dv-band"></div>
+            <div class="dv-bars" data-dv-bars></div>
+            <span class="dv-value" data-delay-value>0.2 s</span>
+            <span class="dv-head dv-play"></span>
+            <span class="dv-head dv-listen"></span>
+          </div>
+          <div class="dv-tags"><span class="dv-tag-play">Playing</span><span class="dv-tag-listen">Listening</span></div>
+        </div>
+        <label class="range">
+          <span class="sr">Delay in seconds</span>
+          <input type="range" min="0.2" max="6" step="0.1" value="0.2" data-delay>
+        </label>
+        <p class="delay-hint" data-delay-hint>
+          <span class="is-on">The automatic delay.</span>
+          <span>A little more of each word is covered.</span>
+          <span>Most of each word is covered.</span>
+          <span>It waits for each word to end: a little more caught, more lag when you press play.</span>
+        </p>
+        </div>
+        <p class="copy"><strong>More time, if you want it.</strong> ToneDown runs 0.2 seconds behind. Set a longer delay by hand, up to 6 seconds, and it hears more of each word before it plays.</p>
+      </article>
+
+      <article class="tile tile-calls reveal">
+        <div class="tile-body">
+        <ul class="calls" aria-label="Apps that skip ToneDown">
+          <li><span>FaceTime</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+          <li><span>Zoom</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+          <li><span>Microsoft Teams</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+          <li><span>Slack</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+          <li><span>Discord</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+          <li><span>Webex</span><span class="chip-live"><span class="dot"></span>Live</span></li>
+        </ul>
+        </div>
+        <p class="copy"><strong>Calls stay live.</strong> These skip ToneDown, and so does VoiceOver, so people and your screen reader are never delayed.</p>
+      </article>
+
+      <article class="tile tile-output reveal" data-output>
+        <div class="tile-body">
+        <div class="menu" aria-hidden="true">
+          <p class="menu-title">Output</p>
+          <ul class="menu-list">
+            <li data-device="0"><span class="menu-icon"><svg class="i"><use href="#i-laptop"/></svg></span><span class="menu-name">MacBook Pro Speakers</span><svg class="i menu-check"><use href="#i-check"/></svg></li>
+            <li data-device="1"><span class="menu-icon"><svg class="i"><use href="#i-headphones"/></svg></span><span class="menu-name">AirPods Pro</span><svg class="i menu-check"><use href="#i-check"/></svg></li>
+            <li data-device="2"><span class="menu-icon"><svg class="i"><use href="#i-display"/></svg></span><span class="menu-name">Studio Display</span><svg class="i menu-check"><use href="#i-check"/></svg></li>
+          </ul>
+        </div>
+        </div>
+        <p class="copy"><strong>Follows your headphones.</strong> Switch to AirPods or any other output, and ToneDown moves with you.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how theme-dark" id="how" data-theme="dark">
+    <div class="how-track" data-how>
+      <div class="how-sticky">
+        <div class="how-grid">
+          <div class="how-copy">
+            <h2 class="headline">A fifth of a second ahead.</h2>
+            <ol class="steps" data-steps>
+              <li class="step is-active"><button type="button" data-step="0"><strong>It hears everything first.</strong> ToneDown takes the sound from every app, mutes the original and holds a copy back for 0.2 seconds. The copy is what you hear.</button></li>
+              <li class="step"><button type="button" data-step="1"><strong>It keeps re-reading.</strong> About twenty times a second, Apple's on-device speech model reads the last second and a half again. Each pass takes under a twentieth of a second and says where every word starts and ends.</button></li>
+              <li class="step"><button type="button" data-step="2"><strong>It marks the word.</strong> A word on your list counts as soon as the model names it, even before the word ends. ToneDown marks that stretch of sound, starting a few hundredths of a second early.</button></li>
+              <li class="step"><button type="button" data-step="3"><strong>You hear a beep.</strong> When the marked stretch reaches your speakers, a beep plays where the word was. Or silence, if you'd rather.</button></li>
+            </ol>
+          </div>
+          <figure class="stage how-stage">
+            <div class="line" data-line>
+              <canvas role="img" aria-label="Step by step illustration. As you scroll, a spoken sentence is captured, read again and again by the speech model, the swear word is marked while it is still being said, and it plays as a beep."></canvas>
+              <span class="tag tag-play" data-head="play">Playing</span>
+              <span class="tag tag-band" data-band>0.2 s</span>
+              <span class="tag tag-listen" data-head="listen"><span class="live" aria-hidden="true"></span>Listening</span>
+            </div>
+            <div class="caption-row">
+              <span class="caption-label">You hear</span>
+              <p class="caption" data-caption aria-hidden="true"></p>
+            </div>
+            <div class="progress" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three ways to find the words -->
+  <section class="section ways theme-light" id="ways" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">It reads ahead when it can.</h2>
+      <p class="lede">Listening live, the first sound of a fast swear can get out before the beep. <strong>When ToneDown can read the file or the captions first, it bleeps the whole word.</strong></p>
+    </header>
+    <div class="ways-panel panel reveal">
+      <div class="way">
+        <div class="way-copy">
+          <h3 class="way-title">Files on your Mac</h3>
+          <p class="copy">When a player opens a video or song file, ToneDown listens to the whole file before the player gets there. It's on by default, and the file never leaves your Mac.</p>
+        </div>
+        <div class="way-demo">
+          <p class="way-status"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Read ahead</p>
+          <div class="way-strip" data-strip="ahead" role="img" aria-label="The whole swear word is replaced by a beep."></div>
+          <p class="way-note">Whole word</p>
+        </div>
+      </div>
+      <div class="way">
+        <div class="way-copy">
+          <h3 class="way-title">YouTube and songs</h3>
+          <p class="copy">Turn on caption and lyric lookups, and ToneDown fetches a YouTube video's captions or a song's lyrics, then follows along, so it knows which word is coming. It sends the video's ID or the song's name, never sound.</p>
+        </div>
+        <div class="way-demo">
+          <p class="way-status"><svg class="i" aria-hidden="true"><use href="#i-captions"/></svg>Following captions</p>
+          <div class="way-strip" data-strip="ahead" role="img" aria-label="The whole swear word is replaced by a beep."></div>
+          <p class="way-note">Whole word</p>
+        </div>
+      </div>
+      <div class="way">
+        <div class="way-copy">
+          <h3 class="way-title">Everything else</h3>
+          <p class="copy">Streaming, games, anything with sound. ToneDown names each word as it's said and catches most swears, often just after their first sound.</p>
+        </div>
+        <div class="way-demo">
+          <p class="way-status"><svg class="i" aria-hidden="true"><use href="#i-ear"/></svg>Listening live</p>
+          <div class="way-strip" data-strip="live" role="img" aria-label="The first sound of the swear word plays, then a beep replaces the rest."></div>
+          <p class="way-note">First sound gets out</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- False positives -->
+  <section class="section traps theme-dark" id="traps" data-theme="dark">
+    <header class="section-head reveal">
+      <h2 class="headline">Scunthorpe is safe.</h2>
+      <p class="lede">ToneDown matches whole words and knows the classic traps. <strong>Not one word below gets bleeped.</strong></p>
+    </header>
+    <p class="trap-text" data-traps>We read Dickens in the cockpit, sipping cocktails beside a peacock from Scunthorpe. The class assumed the bass player graduated summa cum laude. Hello, Massachusetts. Pass the shiitake.</p>
+    <p class="trap-result" data-trap-result><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Bleeped: 0</p>
+  </section>
+
+  <!-- Your words -->
+  <section class="section words theme-light" id="words" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">Your house, your rules.</h2>
+      <p class="lede">Choose which kinds of words get bleeped. <strong>Add your own,</strong> like the ones your kids aren't allowed to say yet.</p>
+    </header>
+    <div class="words-grid">
+      <div class="panel settings reveal">
+        <ul class="cats" data-cats>
+          <li class="cat"><div><p class="cat-title">Strong profanity</p><p class="cat-ex">f***, s***</p></div><button class="switch" type="button" role="switch" aria-checked="true" data-cat="strong" aria-label="Strong profanity"></button></li>
+          <li class="cat"><div><p class="cat-title">Moderate profanity</p><p class="cat-ex">a**, b****, d***</p></div><button class="switch" type="button" role="switch" aria-checked="true" data-cat="moderate" aria-label="Moderate profanity"></button></li>
+          <li class="cat"><div><p class="cat-title">Sexual terms</p><p class="cat-ex">Explicit words</p></div><button class="switch" type="button" role="switch" aria-checked="true" data-cat="sexual" aria-label="Sexual terms"></button></li>
+          <li class="cat"><div><p class="cat-title">Slurs</p><p class="cat-ex">Racial, homophobic and ableist slurs</p></div><button class="switch" type="button" role="switch" aria-checked="true" data-cat="slurs" aria-label="Slurs"></button></li>
+          <li class="cat"><div><p class="cat-title">Mild language</p><p class="cat-ex">damn, hell, crap, bloody</p></div><button class="switch" type="button" role="switch" aria-checked="false" data-cat="mild" aria-label="Mild language"></button></li>
+          <li class="cat"><div><p class="cat-title">Religious exclamations</p><p class="cat-ex">oh my God, Jesus Christ</p></div><button class="switch" type="button" role="switch" aria-checked="false" data-cat="religious" aria-label="Religious exclamations"></button></li>
+        </ul>
+        <div class="custom">
+          <p class="cat-title" id="custom-title">Also bleep</p>
+          <form class="add" data-add>
+            <label class="sr" for="custom-input">Add a word or phrase</label>
+            <input class="field" id="custom-input" name="word" type="text" placeholder="Add a word or phrase" autocomplete="off" maxlength="40" spellcheck="false">
+            <button class="btn sm primary" type="submit">Add</button>
+          </form>
+          <ul class="chips" data-chips aria-labelledby="custom-title">
+            <li><button type="button" class="pill word-pill" aria-pressed="false" data-suggestion="stupid"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>stupid</button></li>
+            <li><button type="button" class="pill word-pill" aria-pressed="false" data-suggestion="shut up"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>shut up</button></li>
+            <li><button type="button" class="pill word-pill" aria-pressed="false" data-suggestion="idiot"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>idiot</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel screen theme-dark reveal">
+        <div class="screen-head">
+          <p class="screen-title">An example gaming clip, as heard with ToneDown</p>
+          <p class="screen-count" aria-live="polite"><b data-bleep-count>2</b> bleeped</p>
+        </div>
+        <div class="transcript" data-transcript></div>
+        <p class="screen-note">Made-up dialogue. This page masks every word on ToneDown's lists, switched on or off. Orange means it gets bleeped.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Family setup -->
+  <section class="section family theme-dark" id="family" data-theme="dark">
+    <div class="family-grid wrap">
+      <div class="family-copy">
+        <h2 class="headline reveal">Kids can't just switch it off.</h2>
+        <p class="lede reveal">Family setup locks ToneDown in a child's standard account. <strong>It stays on, and changing anything takes an administrator's password.</strong></p>
+        <ul class="facts reveal">
+          <li><strong>It comes back.</strong> Quit it or force quit it, and it starts again on its own a few seconds later.</li>
+          <li><strong>It keeps notes.</strong> If someone tries to switch it off, or it stops running for a while, the notes say so.</li>
+          <li><strong>It's a deterrent.</strong> Someone who knows an administrator's password, or uses another account, can still get round it.</li>
+          <li><strong>It comes with ToneDown.</strong> The free developer build leaves it out.</li>
+        </ul>
+        <div class="family-cta reveal">
+          <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+        </div>
+        <p class="fine family-terms reveal">Install ToneDown, then lock it from Settings &gt; Family in your administrator account.</p>
+      </div>
+      <figure class="notes reveal">
+        <div class="notes-lock"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>ToneDown is locked by a parent.</div>
+        <div class="notes-panel">
+          <p class="notes-title">While you were away</p>
+          <ul class="notes-list">
+            <li><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><div><p>Someone tried to turn filtering off while it was locked.</p><p class="notes-time">Today at 12:55 AM</p></div></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><div><p>ToneDown was quit or stopped while locked. It started again on its own.</p><p class="notes-time">Today at 1:00 AM</p></div></li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><div><p>ToneDown wasn't running from 1:25 AM to 2:05 AM, 38 minutes of it with the Mac awake.</p><p class="notes-time">Today at 2:05 AM</p></div></li>
+          </ul>
+        </div>
+        <figcaption class="app-note">Sample notes, as the Family tab shows them.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section class="section privacy theme-light" id="privacy" data-theme="light">
+    <div class="privacy-grid wrap">
+      <div class="ring reveal" data-ring>
+        <canvas role="img" aria-label="A ring of sound about 20 seconds long. New sound is written at the moving head and the oldest sound fades as it is overwritten."></canvas>
+        <div class="ring-label"><span class="ring-num">20 s</span><span class="ring-sub">in memory, then overwritten</span></div>
+      </div>
+      <div class="privacy-copy">
+        <h2 class="headline reveal">What it hears stays on your Mac.</h2>
+        <ul class="facts reveal">
+          <li><strong>On-device speech.</strong> Recognition runs on Apple's speech model, on your Mac. ToneDown downloads it once.</li>
+          <li><strong>No recordings.</strong> Sound passes through a loop of about 20 seconds in memory and is overwritten as it goes. Nothing is saved.</li>
+          <li><strong>Lookups are off until you want them.</strong> Switched on, they send a video's ID or a song's name to fetch its captions or lyrics. The sound itself stays put.</li>
+          <li><strong>No account.</strong> Nothing to sign up for, and no ToneDown servers to send anything to.</li>
+          <li><strong>Quits cleanly.</strong> If ToneDown stops, your Mac's sound goes back to normal on its own.</li>
+          <li><strong>Open source.</strong> Every line is public, so anyone can check all of the above. <a class="link inline" href="#" data-link="github">Read the code<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- The app -->
+  <section class="section app theme-dark" id="app" data-theme="dark">
+    <div class="app-grid wrap">
+      <div class="app-copy">
+        <h2 class="headline reveal">It lives in your menu bar.</h2>
+        <p class="lede reveal">One switch turns it on. <strong>The menu shows what's playing with the caught words masked,</strong> what it bleeped recently, and whether it's listening live, reading a file ahead or following captions.</p>
+        <p class="app-note reveal">The ToneDown menu, shown with sample data.</p>
+      </div>
+      <figure class="desk reveal">
+        <div class="desk-bar" aria-hidden="true">
+          <span class="desk-item is-open"><svg class="desk-glyph"><use href="#glyph"/></svg></span>
+          <span class="desk-clock">Wed 9:41 PM</span>
+        </div>
+        <img class="desk-menu" src="/apps/tonedown/img/menu-dark.webp" width="340" height="362" loading="lazy" decoding="async"
+          alt="The ToneDown menu. A switch at the top, live captions of what's playing with the caught words masked in coral, counts of words bleeped and caught, and a list of recently bleeped words.">
+      </figure>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq theme-light" id="faq" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">Fair questions.</h2>
+    </header>
+    <div class="qa-list" data-faq>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-1" id="qa-1-q">Will the sound be out of sync with the picture?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-1" role="region" aria-labelledby="qa-1-q"><div><p>Not with ToneDown's audio driver installed. ToneDown holds the sound back 0.2 seconds, and the driver tells video players to hold the picture back by the same amount, the way they do for wireless speakers. Without the driver, sound trails the picture by that 0.2 seconds.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-2" id="qa-2-q">Does it catch everything?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-2" role="region" aria-labelledby="qa-2-q"><div><p>Most of it, not all of it. Listening live, it bleeps about three in four swears in fast, casual speech, and you often hear the first sound of the word before the beep. Mumbled words, loud music and very fast talkers can slip through. When it reads a local file ahead or follows a video's captions, it hides most words whole.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-3" id="qa-3-q">Does any of my audio leave my Mac?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-3" role="region" aria-labelledby="qa-3-q"><div><p>No. Recognition runs on Apple's on-device speech model. If you turn on caption and lyric lookups, ToneDown sends the ID of a YouTube video, or a song's title and artist, to fetch its text. If you also turn on Shazam, Apple gets a fingerprint of a few seconds of sound to name the song. Entering your licence key sends the key to Dodo Payments, who sell ToneDown, once. It never sends audio.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-4" id="qa-4-q">What happens on FaceTime and Zoom calls?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-4" role="region" aria-labelledby="qa-4-q"><div><p>Nothing. FaceTime, Zoom, Microsoft Teams, Slack, Discord and Webex skip ToneDown, so calls aren't delayed or filtered. You can add other apps to that list in Settings.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-5" id="qa-5-q">Does it work with headphones?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-5" role="region" aria-labelledby="qa-5-q"><div><p>Yes. ToneDown plays through whatever output your Mac is using, and follows along when you switch, AirPods included.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-6" id="qa-6-q">Which languages does it understand?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-6" role="region" aria-labelledby="qa-6-q"><div><p>English for now. You can pick your variant, such as US or UK English.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-7" id="qa-7-q">What do I need?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-7" role="region" aria-labelledby="qa-7-q"><div><p>A Mac with Apple silicon, running macOS Tahoe 26 or later. The first time, macOS asks you to allow System Audio Recording. ToneDown needs it to hear what your Mac plays.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-8" id="qa-8-q">What does it cost?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-8" role="region" aria-labelledby="qa-8-q"><div><p>$19, once, for up to 5 Macs in your home. That includes Family setup and every update, with no subscription, no ads and no account. The licence key comes by email, and ToneDown starts when you enter it. ToneDown is also open source: developers get a free developer build on GitHub, with everything except Family setup.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Swear jar -->
+  <section class="section jar theme-dark" id="jar" data-theme="dark">
+    <div class="jar-grid wrap">
+      <figure class="jar-art">
+        <img src="/apps/tonedown/img/jar.webp" width="1100" height="1100" loading="lazy" decoding="async"
+          alt="A glass swear jar holding a pile of silver coins, with a white porcelain lid whose coin slot glows coral.">
+      </figure>
+      <div class="jar-copy">
+        <h2 class="headline reveal">$19. Into the jar.</h2>
+        <p class="lede reveal">One payment for ToneDown on up to 5 Macs, <strong>Family setup and every update included.</strong> No subscription, no ads, no account.</p>
+        <p class="jar-count reveal"><span class="jar-count-size" aria-hidden="true">This page has bleeped 888 words since you arrived. At 25¢ a word, that's $888.88.</span><span data-jar-count>The demo at the top bleeps a word every few seconds. At 25¢ a word, it adds up.</span></p>
+        <div class="jar-actions reveal">
+          <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+        </div>
+        <p class="fine reveal">Developer? <a class="link inline" href="#" data-link="github" data-dev>There's a developer build<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a> on GitHub, free, with everything except Family setup.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Close -->
+  <section class="final theme-dark" data-theme="dark">
+    <img class="final-mark reveal" src="/apps/tonedown/img/app-icon.webp" width="112" height="112" alt="" loading="lazy" decoding="async">
+    <h2 class="display reveal">Tone it down.</h2>
+    <p class="lede reveal">$19 once, for Apple silicon Macs on macOS Tahoe 26.</p>
+    <div class="cta-row reveal">
+      <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+      <a class="link" href="#" data-link="github"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>View the code on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer theme-dark" data-theme="dark">
+  <div class="footer-inner">
+    <p>ToneDown is open source under the GPL-3.0 licence. &copy; 2026</p>
+    <nav aria-label="Footer">
+      <a href="#" data-link="github">GitHub</a>
+      <a href="#jar">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <p class="legal">Not affiliated with Apple. Other product names belong to their owners.</p>
+  </div>
+</footer>
+
+<!-- Download: asks for the $19 first, or sends developers to the source. A sheet from the bottom on phones. Without JS, download links go straight to the DMG, which stays locked until a licence key is entered. -->
+<dialog class="pay theme-dark" data-pay aria-labelledby="pay-title">
+  <div class="pay-sheet" data-pay-sheet>
+    <span class="pay-grip" aria-hidden="true"></span>
+    <button class="pay-close" type="button" aria-label="Close" data-pay-close><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+
+    <div class="pay-step pay-ask" data-pay-step="ask">
+      <img class="pay-jar" src="/apps/tonedown/img/jar.webp" width="1100" height="1100" alt="" loading="lazy" decoding="async" data-pay-jar>
+      <h2 class="pay-title" id="pay-title">$19, into the jar.</h2>
+      <p class="pay-lede">One payment for ToneDown on up to 5 Macs, <strong>Family setup and every update included.</strong> Your licence key comes by email.</p>
+      <a class="btn lg primary pay-go" href="#" data-link="buy" data-pay-go autofocus><svg class="i" aria-hidden="true" data-pay-go-icon hidden><use href="#i-download"/></svg><span data-pay-go-label>Buy for $19</span></a>
+      <p class="pay-fine" data-pay-paid-note hidden>Paid in the other tab? Download ToneDown above, then enter the key from your receipt email.</p>
+      <button class="pay-skip" type="button" data-pay-skip>I'm a developer</button>
+    </div>
+
+    <div class="pay-step pay-dev" data-pay-step="dev" hidden>
+      <button class="pay-back" type="button" aria-label="Back" data-pay-back><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+      <span class="pay-badge" aria-hidden="true"><svg class="i"><use href="#i-code"/></svg></span>
+      <h2 class="pay-title" tabindex="-1" data-pay-dev-title>The developer build.</h2>
+      <p class="pay-lede">ToneDown is open source, and developers get their own build on GitHub, free. <strong>It does everything except Family setup.</strong></p>
+      <a class="btn lg primary pay-go" href="#" data-link="devbuild" data-pay-dev-go><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>Star, and get on GitHub</span></a>
+    </div>
+
+    <div class="pay-step pay-done" data-pay-step="done" hidden>
+      <img class="pay-icon" src="/apps/tonedown/img/app-icon.webp" width="72" height="72" alt="" loading="lazy" decoding="async">
+      <h2 class="pay-title" tabindex="-1" data-pay-done-title>ToneDown is downloading.</h2>
+      <p class="pay-lede" data-pay-done-note hidden></p>
+      <div class="pay-star" data-pay-star hidden>
+        <p><strong>One more thing.</strong> A star on GitHub helps other people find ToneDown.</p>
+        <a class="btn sm" href="#" data-link="github" data-pay-star-btn><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Star</a>
+      </div>
+      <button class="btn lg primary pay-ok" type="button" data-pay-get hidden><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download ToneDown</button>
+      <button class="btn lg primary pay-ok" type="button" data-pay-close data-pay-ok>Done</button>
+      <p class="pay-fine" data-pay-retry>Download didn't start? <a href="#" data-link="download" data-direct>Try again</a></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+</body>
+</html>
