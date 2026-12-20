@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WhatsUp: see which AI agent is spinning your fans</title>
+  <meta name="description" content="WhatsUp is an open source Activity Monitor for your AI agents. It traces every process back to the harness, agent and model that started it, and shows what each one costs your Mac.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://www.satyx.dev/apps/whats-up">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.satyx.dev/apps/whats-up">
+  <meta property="og:site_name" content="satyx.dev">
+  <meta property="og:title" content="WhatsUp: see which AI agent is spinning your fans">
+  <meta property="og:description" content="Open source Activity Monitor for AI agents. Every process, traced to the harness, agent and model that started it.">
+  <meta property="og:image" content="https://www.satyx.dev/apps/whats-up/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WhatsUp: see which AI agent is spinning your fans">
+  <meta name="twitter:description" content="Open source Activity Monitor for AI agents. Every process, traced to the harness, agent and model that started it.">
+  <meta name="twitter:image" content="https://www.satyx.dev/apps/whats-up/og.jpg">
+  <link rel="icon" href="/apps/whats-up/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/apps/whats-up/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/apps/whats-up/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/apps/whats-up/img/agents-dark.webp" fetchpriority="high">
+  <link rel="stylesheet" href="/apps/whats-up/styles.css">
+  <script>
+    document.documentElement.className = 'js';
+    // Apple devices draw the page in their system font, so only fetch Geist where it will be used.
+    if (!/Mac|iPhone|iPad|iPod/.test(navigator.platform)) {
+      var f = document.createElement('link');
+      f.rel = 'preload'; f.as = 'font'; f.type = 'font/woff2'; f.href = '/apps/whats-up/fonts/geist.woff2'; f.crossOrigin = '';
+      document.head.appendChild(f);
+    }
+  </script>
+  <script src="/apps/whats-up/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- The pulse from the WhatsUp icon and menu bar readout. -->
+  <symbol id="pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5h4.2l2.6-7.2 4 14 2.6-6.8h5.6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m7 7 10 10"/><path d="M17 7 7 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5V6.9a2.4 2.4 0 0 0-2.4-2.4H6.9a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5-5 4.5 5 4.5"/><path d="m15.5 7.5 5 4.5-5 4.5"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24" fill="currentColor"><path d="M12 10.2c.3-2.6 1-6.7 4-6.7 2.2 0 3 1.6 2.6 3-.5 1.9-3.4 3-6.6 3.7Zm1.8 1.8c2.6.3 6.7 1 6.7 4 0 2.2-1.6 3-3 2.6-1.9-.5-3-3.4-3.7-6.6ZM12 13.8c-.3 2.6-1 6.7-4 6.7-2.2 0-3-1.6-2.6-3 .5-1.9 3.4-3 6.6-3.7ZM10.2 12c-2.6-.3-6.7-1-6.7-4 0-2.2 1.6-3 3-2.6 1.9.5 3 3.4 3.7 6.6Z"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m4.2 7.5 15.6 9"/><path d="m4.2 16.5 15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2"/><path d="m9.5 19.5 2.5-2 2.5 2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.6c0-.8.9-1.3 1.6-.9l9.4 6.4c.6.4.6 1.4 0 1.8l-9.4 6.4c-.7.5-1.6 0-1.6-.9z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16 16 8"/><path d="M9.5 8H16v6.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.4 5.2 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.2-3.4-8.5s1-6.1 3.4-8.5Z"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m13.5 9.5-8.7 8.7a1.6 1.6 0 0 0 2.3 2.3l8.7-8.7"/><path d="m11.5 7.5 3-3c1.4-1.2 3.6-1 5 .4l-2.2 2.2 1.6 1.6-3.2 3.2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c.5 4.6 2.4 6.9 7 7.6v.8c-4.6.7-6.5 3-7 7.6h-.8c-.5-4.6-2.4-6.9-7-7.6v-.8c4.6-.7 6.5-3 7-7.6Z"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5v4"/><path d="M15 3.5v4"/><path d="M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v4.5"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3" stroke-linecap="round"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m7.5 10 2.5 2-2.5 2"/><path d="M12.5 14.5h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5" stroke-linecap="round"/><path d="m3.5 16 8.5 4.5 8.5-4.5" stroke-linecap="round" opacity=".55"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.6 3 17.4A2 2 0 0 0 4.7 20.4h14.6a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-exec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 9.5h8M8 13h5" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+</svg>
+
+<header class="nav theme-dark" data-nav>
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="WhatsUp, back to top">
+      <img class="brand-mark" src="/apps/whats-up/img/app-icon.webp" width="28" height="28" alt=""><span>WhatsUp</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#agents">Agents</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn sm quiet nav-gh" href="#" data-link="github"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+      <a class="btn sm primary" href="#" data-link="download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero theme-dark" id="top" data-theme="dark">
+    <p class="readout hero-readout" aria-label="WhatsUp menu bar readout, sample">
+      <svg class="i" aria-hidden="true"><use href="#pulse"/></svg>
+      <span class="tnum" data-readout-mem>10.0 GB</span><span class="readout-sep" aria-hidden="true">·</span><span class="tnum" data-readout-cpu>21%</span>
+    </p>
+    <h1 class="display hero-title">
+      <span class="ln">Fans spinning?</span>
+      <span class="ln">Find the agent behind it.</span>
+    </h1>
+    <p class="lede hero-lede">WhatsUp is Activity Monitor for your AI agents. It traces every stray <code>node</code>, <code>cargo</code> and <code>vite</code> back to the harness, agent and model that started it, <strong>and shows what each one costs your Mac.</strong></p>
+    <div class="cta-row hero-cta">
+      <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+      <a class="link" href="#" data-link="github"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>Star on GitHub<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    </div>
+    <p class="fine hero-fine">Free and open source. Native Swift, for macOS Tahoe 26.</p>
+
+    <figure class="shot hero-shot" data-hero-shot>
+      <div class="shot-glow" aria-hidden="true"></div>
+      <div class="shot-frame" data-tilt>
+        <img src="/apps/whats-up/img/agents-dark.webp" width="2000" height="1235" fetchpriority="high" decoding="async"
+          alt="The WhatsUp window. A tree groups every AI process under its harness and agent, such as Herdr, then Claude Code running claude-opus-4-6, then the next.js server it started on port 3000, each with live CPU and memory. An overview on the right shows AI CPU, AI memory, pressure, swap, disk and GPU.">
+        <div class="callouts" aria-hidden="true">
+          <span class="co" style="--x:30.5%;--y:23.3%;--w:6%"><i></i><b>The harness</b></span>
+          <span class="co" style="--x:35.5%;--y:28.9%;--w:6%"><i></i><b>The agent and its model</b></span>
+          <span class="co" style="--x:25%;--y:39.9%;--w:11%"><i></i><b>What the agent started</b></span>
+        </div>
+      </div>
+    </figure>
+    <p class="shot-note">The WhatsUp window, shown with demo data.</p>
+  </section>
+
+  <!-- Why: Activity Monitor vs WhatsUp -->
+  <section class="section why theme-light" id="why" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">Activity Monitor sees five nodes. WhatsUp sees who started them.</h2>
+      <p class="lede">Agents spawn dev servers, test runners, MCP servers and headless browsers, then leave some of them running. <strong>To macOS, they all look the same.</strong></p>
+    </header>
+
+    <div class="versus reveal" data-versus>
+      <div class="versus-bar">
+        <div class="segmented" role="radiogroup" aria-label="Show the same processes in">
+          <button type="button" role="radio" aria-checked="true" data-vs="am">Activity Monitor</button>
+          <button type="button" role="radio" aria-checked="false" data-vs="wu">WhatsUp</button>
+        </div>
+      </div>
+      <div class="win theme-dark" data-win data-mode="am">
+        <div class="win-top">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="win-title"><span class="am">Activity Monitor</span><span class="wu">WhatsUp</span></p>
+          <p class="fan" aria-label="Fan speed, illustration"><svg class="i fan-i" aria-hidden="true"><use href="#i-fan"/></svg><span class="tnum" data-rpm>5,200</span> rpm</p>
+        </div>
+        <div class="win-head" aria-hidden="true">
+          <span class="h-name"><span class="am">Process Name</span><span class="wu">Harness / Agent</span></span>
+          <span class="h-pid am">PID</span>
+          <span class="h-cpu">% CPU</span>
+          <span class="h-mem">Memory</span>
+        </div>
+        <div class="rows" data-rows role="img" aria-label="The same processes shown two ways. In Activity Monitor they are a flat list of anonymous names like node, cargo and python3, mixed in with system processes. In WhatsUp they are grouped by harness and agent, with each agent's model and an orphaned server flagged."></div>
+        <div class="verdict">
+          <span class="verdict-label">Culprit</span>
+          <p class="verdict-text"><span class="am">node, probably. One of the five.</span><span class="wu" data-culprit>cargo test, started by Codex inside T3 Code.</span></p>
+        </div>
+      </div>
+      <p class="shot-note">Illustration, with the same sample processes in both views.</p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how theme-dark" id="how" data-theme="dark">
+    <div class="how-track" data-how>
+      <div class="how-sticky">
+        <div class="how-grid">
+          <div class="how-copy">
+            <h2 class="headline">From fan noise to the culprit.</h2>
+            <ol class="steps" data-steps>
+              <li class="step is-active"><button type="button" data-step="0"><strong>It walks the process tree.</strong> Every second and a half, WhatsUp reads every process you own through macOS's own libproc. No root, no kernel extension.</button></li>
+              <li class="step"><button type="button" data-step="1"><strong>It follows the parents.</strong> This node was started by zsh, which was started by Claude Code, which runs inside Herdr. WhatsUp climbs until it finds the agent.</button></li>
+              <li class="step"><button type="button" data-step="2"><strong>It names the model.</strong> From a CLI flag, a model variable, or the agent's own session log. Never a key, never a prompt.</button></li>
+              <li class="step"><button type="button" data-step="3"><strong>It adds up the bill.</strong> CPU and real memory footprint, split into the agent itself and everything it spawned.</button></li>
+            </ol>
+          </div>
+          <figure class="trace" data-trace data-step="0">
+            <div class="trace-field" data-field role="img" aria-label="Step by step illustration. A field of anonymous processes. One node process is picked, and its parents are traced up through zsh and Claude Code to the Herdr harness. Then the model, claude-opus-4-6, is attached, and the agent's CPU and memory are added up."></div>
+            <svg class="trace-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" data-line="0" d=""/><path pathLength="1" data-line="1" d=""/><path pathLength="1" data-line="2" d=""/>
+            </svg>
+            <div class="trace-model" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg><span><b>claude-opus-4-6</b><em>from the session log</em></span></div>
+            <div class="trace-bill" aria-hidden="true">
+              <div class="bill-row"><span>Claude Code</span><span class="tnum bill-cpu">10.1% CPU</span><span class="tnum bill-ram">2.1 GB</span></div>
+              <div class="bill-bar"><i class="self" style="--w:19%"></i><i class="kids" style="--w:81%"></i></div>
+              <div class="bill-legend"><span><i class="self"></i>Itself, 393 MB</span><span><i class="kids"></i>What it spawned, 1.7 GB</span></div>
+            </div>
+            <div class="progress" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agents -->
+  <section class="section agents theme-light" id="agents" data-theme="light">
+    <header class="section-head reveal">
+      <p class="apps-lead">Knows what</p>
+      <p class="cycler" data-cycler aria-live="off"><span class="cycler-word">Claude Code</span></p>
+      <p class="apps-lead">is up to.</p>
+    </header>
+    <div class="marquee reveal" aria-hidden="true">
+      <div class="mq-row" data-mq="0"></div>
+      <div class="mq-row rev" data-mq="1"></div>
+    </div>
+    <div class="supported reveal">
+      <div class="sup">
+        <p class="sup-title"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg>Harnesses and AI IDEs</p>
+        <p class="sup-list">Herdr, T3 Code, Antigravity, Cursor, Windsurf</p>
+      </div>
+      <div class="sup">
+        <p class="sup-title"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Coding agents</p>
+        <p class="sup-list">Claude Code, Codex, Gemini CLI, Pi, Hermes, Aider, OpenCode, Goose, Amp, GitHub Copilot</p>
+      </div>
+      <div class="sup">
+        <p class="sup-title"><svg class="i" aria-hidden="true"><use href="#i-chip"/></svg>Local models</p>
+        <p class="sup-list">Ollama, llama.cpp, LM Studio, MLX Server</p>
+      </div>
+      <div class="sup">
+        <p class="sup-title"><svg class="i" aria-hidden="true"><use href="#i-plug"/></svg>Plumbing</p>
+        <p class="sup-list">Standalone MCP servers, language servers and local AI proxies</p>
+      </div>
+    </div>
+    <p class="fine sup-more reveal">Missing yours? Adding one is a classifier entry and a test. <a class="link inline" href="#" data-link="contributing">Add it<svg class="i sm" aria-hidden="true"><use href="#i-chevron"/></svg></a></p>
+  </section>
+
+  <!-- Features -->
+  <section class="section features theme-dark" id="features" data-theme="dark">
+    <header class="section-head reveal">
+      <h2 class="headline">Found it. Now deal with it.</h2>
+      <p class="lede">WhatsUp doesn't just point. <strong>Freeze it, stop it, open its port, or clean up what it left behind.</strong></p>
+    </header>
+    <div class="bento">
+
+      <article class="tile tile-menubar span-2 reveal">
+        <div class="mb-copy">
+          <p class="tile-kicker">Menu bar</p>
+          <h3 class="tile-title">Always one glance away.</h3>
+          <p class="copy">A live readout of AI memory and CPU sits in your menu bar. <strong>Click it for ranked services, the agent tree and every open port,</strong> without opening a window.</p>
+        </div>
+        <div class="mb-art">
+          <img src="/apps/whats-up/img/popover-services-dark.webp" width="840" height="1160" loading="lazy" decoding="async"
+            alt="The WhatsUp menu bar popover. A ring shows 25 percent CPU, with AI CPU, AI memory and RAM beside it, a warning about one orphaned AI process with a Clean button, and a ranked list of services such as cargo from Codex and ollama running qwen2.5-coder.">
+        </div>
+      </article>
+
+      <article class="tile tile-freeze reveal" data-freeze>
+        <div class="tile-body">
+          <div class="fz-card">
+            <div class="fz-top">
+              <span class="fz-ico"><svg class="i" aria-hidden="true"><use href="#i-hammer"/></svg></span>
+              <div class="fz-name"><p>cargo test</p><p class="fz-sub">Codex · T3 Code</p></div>
+              <p class="fz-val tnum" data-fz-val>94%</p>
+            </div>
+            <div class="meter cpu"><i data-fz-bar style="--v:.94"></i></div>
+            <div class="fz-actions">
+              <button class="btn sm" type="button" data-fz-btn aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-snow"/></svg><span>Freeze</span></button>
+              <span class="fz-state" data-fz-state>Running</span>
+            </div>
+          </div>
+        </div>
+        <p class="copy"><strong>Freeze, don't kill.</strong> Pause a heavy build or a local model in place, and resume it when you're ready. Nothing is lost.</p>
+      </article>
+
+      <article class="tile tile-orphan reveal" data-orphan>
+        <div class="tile-body">
+          <div class="or-card">
+            <div class="or-head"><span class="or-count" data-or-count>1 orphaned AI process</span><button class="btn sm or-clean" type="button" data-or-clean>Clean</button></div>
+            <ul class="or-list" data-or-list>
+              <li><span class="or-ico"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><div><p>vite <span class="mono">:5173</span></p><p class="or-sub">Claude Code exited 4m ago</p></div><span class="tnum or-mem">412 MB</span></li>
+            </ul>
+            <p class="or-freed" data-or-freed aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="copy"><strong>Catch what agents leave behind.</strong> Servers that outlive their agent get flagged, and idle ones can clean themselves up.</p>
+      </article>
+
+      <article class="tile tile-models reveal" data-models>
+        <div class="tile-body">
+          <ul class="md-list">
+            <li style="--c:.58;--m:.24"><p><span class="mono">gpt-5-codex</span><span class="md-tag">Cloud</span></p><div class="md-bars"><i class="cpu"></i><i class="ram"></i></div><p class="md-vals tnum"><span class="c">8.7%</span><span class="r">1.0 GB</span></p></li>
+            <li style="--c:.49;--m:.49"><p><span class="mono">claude-opus-4-6</span><span class="md-tag">Cloud</span></p><div class="md-bars"><i class="cpu"></i><i class="ram"></i></div><p class="md-vals tnum"><span class="c">7.3%</span><span class="r">2.1 GB</span></p></li>
+            <li style="--c:.26;--m:1"><p><span class="mono">qwen2.5-coder:7b</span><span class="md-tag">Local</span></p><div class="md-bars"><i class="cpu"></i><i class="ram"></i></div><p class="md-vals tnum"><span class="c">3.9%</span><span class="r">4.3 GB</span></p></li>
+          </ul>
+        </div>
+        <p class="copy"><strong>The bill, by model.</strong> What each model costs your Mac, local or cloud, and where WhatsUp learned which model it is.</p>
+      </article>
+
+      <article class="tile tile-ports reveal">
+        <div class="tile-body">
+          <ul class="pt-list">
+            <li><span class="mono pt-port">:3000</span><div><p>next</p><p class="pt-sub">Claude Code · Herdr</p></div><a class="pt-open" href="#" tabindex="-1" aria-hidden="true">Open<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li class="is-orphan"><span class="mono pt-port">:5173</span><div><p>vite</p><p class="pt-sub">Orphaned</p></div><a class="pt-open" href="#" tabindex="-1" aria-hidden="true">Open<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><span class="mono pt-port">:11434</span><div><p>ollama</p><p class="pt-sub">Local LLM</p></div><a class="pt-open" href="#" tabindex="-1" aria-hidden="true">Open<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          </ul>
+        </div>
+        <p class="copy"><strong>Every port has an owner.</strong> See which agent bound <span class="mono">:3000</span>, whether it's open to your network, and open it in one click.</p>
+      </article>
+
+      <article class="tile tile-guard reveal" data-guard>
+        <div class="tile-body">
+          <div class="note-stack">
+            <div class="note" data-note>
+              <img src="/apps/whats-up/img/app-icon.webp" width="38" height="38" alt="">
+              <div><p class="note-app">WhatsUp <span>now</span></p><p class="note-title">Runaway AI CPU</p><p class="note-body">Codex has held 82% CPU for 20 seconds.</p></div>
+            </div>
+          </div>
+        </div>
+        <p class="copy"><strong>A heads up before the fans.</strong> Get a notification when AI CPU stays above your limit, or an orphan won't go away.</p>
+      </article>
+
+      <article class="tile tile-palette span-2 reveal" data-palette>
+        <div class="tile-body">
+          <div class="pal">
+            <div class="pal-field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="pal-q" data-pal-q></span><span class="pal-caret" aria-hidden="true"></span><kbd>⌘K</kbd></div>
+            <ul class="pal-list" data-pal-list></ul>
+          </div>
+        </div>
+        <div class="pal-copy">
+          <p class="copy"><strong>Keyboard first.</strong> <kbd>⌘K</kbd> jumps to any process or port. <kbd>⌘⇧F</kbd> freezes every heavy AI workload at once. <kbd>⌘⇧C</kbd> copies a report with no secrets in it, ready for an issue.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="section gallery theme-light" id="gallery" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">Five lenses on one Mac.</h2>
+      <p class="lede">Agents, processes, projects, ports and models. <strong>Click anything to see its lineage, its children and its ports.</strong></p>
+    </header>
+    <div class="gal reveal" data-gallery>
+      <div class="gal-tabs">
+        <div class="segmented" role="tablist" aria-label="Screenshots">
+          <button type="button" role="tab" aria-selected="true" aria-controls="gal-0" data-gal="0">Agents</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="gal-1" data-gal="1">Inspector</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="gal-2" data-gal="2">Models</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="gal-3" data-gal="3">Menu bar</button>
+        </div>
+      </div>
+      <div class="gal-stage">
+        <figure class="gal-item is-on" id="gal-0" role="tabpanel">
+          <img src="/apps/whats-up/img/agents-dark.webp" width="2000" height="1235" loading="lazy" decoding="async" alt="The Agents lens in dark mode. Harnesses at the top level, agents beneath them with their model and project, and each agent's own process beside the services it spawned.">
+          <figcaption>Agents. Harness, then agent, then everything it spawned.</figcaption>
+        </figure>
+        <figure class="gal-item" id="gal-1" role="tabpanel">
+          <img src="/apps/whats-up/img/inspector-dark.webp" width="2000" height="1235" loading="lazy" decoding="async" alt="The inspector for the next.js server on port 3000. Live CPU and RAM sparklines, its causal lineage from Herdr to Claude Code to zsh to node, the model claude-opus-4-6 learned from the session log, its listening port, and Freeze and Stop buttons.">
+          <figcaption>Inspector. Live sparklines, causal lineage, model and ports.</figcaption>
+        </figure>
+        <figure class="gal-item" id="gal-2" role="tabpanel">
+          <img src="/apps/whats-up/img/models-light.webp" width="2000" height="1235" loading="lazy" decoding="async" alt="The Models lens in light mode. CPU and RAM rolled up by model, such as gpt-5-codex, claude-opus-4-6 and qwen2.5-coder running locally in Ollama, each with the processes using it.">
+          <figcaption>Models. CPU and memory rolled up by model, local or cloud.</figcaption>
+        </figure>
+        <figure class="gal-item gal-pair" id="gal-3" role="tabpanel">
+          <img src="/apps/whats-up/img/popover-services-dark.webp" width="840" height="1160" loading="lazy" decoding="async" alt="The menu bar popover in dark mode, listing services ranked by CPU with arch gauges for CPU and RAM.">
+          <img src="/apps/whats-up/img/popover-agents-light.webp" width="840" height="1160" loading="lazy" decoding="async" alt="The menu bar popover in light mode, showing the agent tree with Herdr, Claude Code and the processes it spawned.">
+          <figcaption>Menu bar. Services and agents, in light and dark.</figcaption>
+        </figure>
+      </div>
+      <p class="shot-note">Real screenshots of WhatsUp, shown with demo data.</p>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section class="section privacy theme-dark" id="privacy" data-theme="dark">
+    <header class="section-head reveal">
+      <h2 class="headline">It sees processes. Never prompts.</h2>
+      <p class="lede">WhatsUp reads what macOS already shows Activity Monitor. <strong>Nothing more, and nothing leaves your Mac.</strong></p>
+    </header>
+    <div class="zeros">
+      <div class="zero reveal"><p class="zero-num tnum" data-zero="24">0</p><p class="zero-label">network requests</p><p class="copy">No account, no analytics, no servers. It never talks to the internet.</p></div>
+      <div class="zero reveal" style="--d:.06s"><p class="zero-num tnum" data-zero="12">0</p><p class="zero-label">secrets read</p><p class="copy">Never API keys, tokens or prompt contents. Only a short list of model flags.</p></div>
+      <div class="zero reveal" style="--d:.12s"><p class="zero-num tnum" data-zero="9">0</p><p class="zero-label">root prompts</p><p class="copy">No admin password and no kernel extension. Standard macOS APIs only.</p></div>
+      <div class="zero reveal" style="--d:.18s"><p class="zero-num tnum" data-zero="31">0</p><p class="zero-label">dependencies</p><p class="copy">Native Swift and SwiftUI. No Electron, no third party packages.</p></div>
+    </div>
+    <div class="build reveal">
+      <div class="build-copy">
+        <h3 class="tile-title">Read every line. Build it yourself.</h3>
+        <p class="copy">WhatsUp is open source under the MIT licence. <strong>Clone it, check it, and build it in about a minute</strong> with nothing but Xcode's Swift toolchain.</p>
+      </div>
+      <div class="term">
+        <div class="term-top"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button class="term-copy" type="button" data-copy><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button></div>
+        <pre data-copy-src><code><span class="pr">$</span> git clone <span data-repo-url>https://github.com/satyam-mishra-pce/whats-up</span>
+<span class="pr">$</span> cd whats-up &amp;&amp; ./scripts/build_app.sh
+<span class="pr">$</span> open dist/WhatsUp.app</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq theme-light" id="faq" data-theme="light">
+    <header class="section-head reveal">
+      <h2 class="headline">Fair questions.</h2>
+    </header>
+    <div class="qa-list" data-faq>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-1" id="qa-1-q">Which agents and harnesses does it know?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-1" role="region" aria-labelledby="qa-1-q"><div><p>Claude Code, Codex, Gemini CLI, Pi, Hermes, Aider, OpenCode, Goose, Amp and GitHub Copilot, running in Herdr, T3 Code, Antigravity, Cursor, Windsurf or a plain terminal. Local models in Ollama, llama.cpp, LM Studio and MLX Server, plus standalone MCP servers. Anything it can't place still shows up, grouped as other services.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-2" id="qa-2-q">How does it know which model an agent is using?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-2" role="region" aria-labelledby="qa-2-q"><div><p>It looks at the flags the agent was started with, a short whitelist of model variables, the agent's local config, and the model field in its session log. The inspector says which one it used. It never reads keys, tokens or what you typed, and you can switch the log and config lookups off in Settings, under Privacy.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-3" id="qa-3-q">Will it slow my Mac down?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-3" role="region" aria-labelledby="qa-3-q"><div><p>No. It's native Swift with no web view inside. It samples every 1.5 seconds while you're looking, and backs off to every 3 seconds when its window is closed. It also pauses while a menu is open.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-4" id="qa-4-q">Can it stop processes?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-4" role="region" aria-labelledby="qa-4-q"><div><p>Yes, your own. Freeze pauses a process in place and Resume picks it up again. Stop asks it to quit, and force quits it two seconds later if it hasn't. Quiet Mode freezes every heavy AI workload at once.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-5" id="qa-5-q">Does anything leave my Mac?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-5" role="region" aria-labelledby="qa-5-q"><div><p>No. WhatsUp makes no network requests at all. There's no account and no analytics. The diagnostic report it can copy for you is plain Markdown, with secrets left out, and it only goes where you paste it.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-6" id="qa-6-q">macOS says it can't check the app. Now what?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-6" role="region" aria-labelledby="qa-6-q"><div><p>The first time you open it, macOS may warn you, because this free build isn't notarized by Apple. Open System Settings, go to Privacy and Security, scroll down and click Open Anyway. You only do this once. If you'd rather not, build it from source in a minute.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-7" id="qa-7-q">What do I need?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-7" role="region" aria-labelledby="qa-7-q"><div><p>macOS Tahoe 26 or later, on Apple silicon or Intel. WhatsUp runs outside the App Store sandbox, like other system monitors, so it can see your process tree.</p></div></div>
+      </div>
+      <div class="qa">
+        <h3><button type="button" aria-expanded="false" aria-controls="qa-8" id="qa-8-q">What does it cost?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+        <div class="qa-a" id="qa-8" role="region" aria-labelledby="qa-8-q"><div><p>Nothing. WhatsUp is free and open source under the MIT licence. If it saves your fans, a star on GitHub helps other people find it.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Close -->
+  <section class="final theme-dark" data-theme="dark">
+    <div class="final-glow" aria-hidden="true"></div>
+    <img class="final-mark reveal" src="/apps/whats-up/img/app-icon.webp" width="120" height="120" alt="" loading="lazy" decoding="async">
+    <h2 class="display reveal">So, what's up?</h2>
+    <p class="lede reveal">Free and open source, for macOS Tahoe 26.</p>
+    <div class="cta-row reveal">
+      <a class="btn lg primary" href="#" data-link="download"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download for Mac</a>
+      <a class="link" href="#" data-link="github"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg>View the code on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer theme-dark" data-theme="dark">
+  <div class="footer-inner">
+    <p>WhatsUp is open source under the MIT licence. Made by <a href="https://www.satyx.dev">Satyam</a>. &copy; 2026</p>
+    <nav aria-label="Footer">
+      <a href="#" data-link="github">GitHub</a>
+      <a href="#faq">FAQ</a>
+      <a href="/apps/tonedown">ToneDown</a>
+    </nav>
+    <p class="legal">Not affiliated with Apple, Anthropic, OpenAI, Google or any agent named here. Product names belong to their owners.</p>
+  </div>
+</footer>
+
+<!-- After Download: first launch help and a star ask. Without JS, download links go straight to the DMG. -->
+<dialog class="sheet theme-dark" data-sheet aria-labelledby="sheet-title">
+  <div class="sheet-card" data-sheet-card>
+    <button class="sheet-close" type="button" aria-label="Close" data-sheet-close><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <img class="sheet-icon" src="/apps/whats-up/img/app-icon.webp" width="76" height="76" alt="">
+    <h2 class="sheet-title" id="sheet-title" tabindex="-1">WhatsUp is downloading.</h2>
+    <ol class="sheet-steps">
+      <li><b>1</b><p>Open the DMG and drag <strong>WhatsUp</strong> to Applications.</p></li>
+      <li><b>2</b><p>If macOS warns you the first time, open <strong>System Settings</strong>, then Privacy and Security, and click <strong>Open Anyway</strong>.</p></li>
+      <li><b>3</b><p>Look for the <svg class="i inline-pulse" aria-hidden="true"><use href="#pulse"/></svg> pulse in your menu bar.</p></li>
+    </ol>
+    <div class="sheet-star">
+      <p><strong>One more thing.</strong> A star on GitHub helps other people find WhatsUp.</p>
+      <a class="btn sm" href="#" data-link="github"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Star</a>
+    </div>
+    <p class="sheet-fine">Download didn't start? <a href="#" data-link="download" data-direct>Try again</a></p>
+  </div>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+</body>
+</html>
