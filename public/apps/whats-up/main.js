@@ -74,7 +74,7 @@
   // ---------------------------------------------------------------- nav theme
 
   const nav = $('[data-nav]');
-  const themedSections = $$('main > section[data-theme]');
+  const themedSections = $$('main > section[data-theme], footer[data-theme]');
   function updateNav() {
     if (!nav || !themedSections.length) return;
     const y = 26;
@@ -82,6 +82,9 @@
     for (const s of themedSections) {
       const r = s.getBoundingClientRect();
       if (r.top <= y && r.bottom > y) { theme = s.dataset.theme; break; }
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+      theme = themedSections[themedSections.length - 1].dataset.theme;
     }
     nav.classList.toggle('theme-light', theme === 'light');
     nav.classList.toggle('theme-dark', theme !== 'light');
@@ -328,26 +331,50 @@
         }
       });
 
-      // Draw crisp L-shaped connectors between chain nodes in SVG viewBox (0..100)
-      if (traceLines.length === 3 && fw > 0 && fh > 0) {
+      const traceSvg = $('.trace-lines', trace);
+
+      // Draw crisp 1.5px pixel-space L-connectors with rounded corners behind the pills
+      if (traceSvg && traceLines.length >= 3 && fw > 0 && fh > 0) {
+        traceSvg.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
+        const r = 10;
         for (let i = 0; i < 3; i++) {
           const a = chainCoords[i];
           const b = chainCoords[i + 1];
-          const x1 = ((a.x + 22) / fw) * 100;
-          const y1 = ((a.y + 44) / fh) * 100;
-          const x2 = ((b.x) / fw) * 100;
-          const y2 = ((b.y + 22) / fh) * 100;
-          traceLines[i].setAttribute('d', `M ${x1.toFixed(2)} ${y1.toFixed(2)} V ${y2.toFixed(2)} H ${x2.toFixed(2)}`);
+          const x1 = a.x + 22;
+          const y1 = a.y + 44;
+          const x2 = b.x;
+          const y2 = b.y + 22;
+          const rad = Math.min(r, Math.max(0, y2 - y1), Math.max(0, x2 - x1));
+          traceLines[i].setAttribute(
+            'd',
+            `M ${x1.toFixed(1)} ${y1.toFixed(1)} V ${(y2 - rad).toFixed(1)} Q ${x1.toFixed(1)} ${y2.toFixed(1)} ${(x1 + rad).toFixed(1)} ${y2.toFixed(1)} H ${x2.toFixed(1)}`
+          );
         }
       }
 
-      // Position model pill next to Claude Code (chain index 1)
-      if (traceModel) {
+      // Position model pill cleanly to the right of Claude Code (chain index 1) and connect them
+      function placeModel() {
+        if (!traceModel) return;
         const cPt = chainCoords[1];
-        const left = compact ? Math.max(16, fw - 200) : Math.min(fw - 210, cPt.x + 255);
+        const claudeNode = tcNodes.find((t) => t.n.id === 'claude');
+        const claudeW = claudeNode ? claudeNode.el.offsetWidth : 210;
+        const claudeRight = cPt.x + Math.max(190, claudeW);
+        const gap = compact ? 12 : 30;
+        const modelW = traceModel.offsetWidth || 190;
+        const left = compact ? Math.max(12, fw - modelW - 4) : Math.min(fw - modelW - 4, claudeRight + gap);
         traceModel.style.left = `${left + 22}px`;
         traceModel.style.top = `${cPt.y + 22}px`;
+        if (traceLines[3]) {
+          if (left > claudeRight + 6) {
+            const y = cPt.y + 22;
+            traceLines[3].setAttribute('d', `M ${claudeRight.toFixed(1)} ${y.toFixed(1)} H ${left.toFixed(1)}`);
+          } else {
+            traceLines[3].setAttribute('d', '');
+          }
+        }
       }
+      placeModel();
+      if (step >= 1) setTimeout(placeModel, 450);
     }
 
     function setStep(step, progressInStep) {

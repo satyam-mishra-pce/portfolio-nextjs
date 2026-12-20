@@ -359,14 +359,18 @@ kbd {
 
 .trace { position: relative; height: clamp(440px, 40vw, 520px); padding: 22px; border-radius: var(--r-tile); background: var(--raised); overflow: hidden; }
 .trace-field, .trace-lines { position: absolute; inset: 22px 22px 48px; }
-.trace-lines { width: calc(100% - 44px); height: calc(100% - 70px); overflow: visible; pointer-events: none; }
+.trace-lines { width: calc(100% - 44px); height: calc(100% - 70px); overflow: visible; pointer-events: none; z-index: 1; }
+.trace-field { z-index: 2; }
 .trace-lines path {
-  fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: rgb(255 255 255 / 0.24); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s var(--ease);
 }
-.trace[data-step='1'] .trace-lines path, .trace[data-step='2'] .trace-lines path, .trace[data-step='3'] .trace-lines path { stroke-dashoffset: 0; }
-.trace-lines path[data-line='1'] { transition-delay: 0.15s; }
-.trace-lines path[data-line='2'] { transition-delay: 0.3s; }
+.trace[data-step='1'] .trace-lines path:not([data-line='3']),
+.trace[data-step='2'] .trace-lines path,
+.trace[data-step='3'] .trace-lines path { stroke-dashoffset: 0; }
+.trace-lines path[data-line='1'] { transition-delay: 0.14s; }
+.trace-lines path[data-line='2'] { transition-delay: 0.28s; }
+.trace-lines path[data-line='3'] { stroke: rgb(255 255 255 / 0.34); transition-delay: 0.12s; }
 
 .tc {
   position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 14px 0 9px; border-radius: 14px;
@@ -380,7 +384,7 @@ kbd {
 .tc-nice { font-weight: 600; opacity: 0; filter: blur(4px); }
 .tc-sub { color: var(--muted); font-size: 12.5px; max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.7s var(--ease), opacity 0.5s var(--ease); }
 .tc-val { color: var(--cpu); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.tc.is-pick { box-shadow: 0 0 0 1.5px var(--fg); }
+.tc.is-pick { background: #28282b; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28), 0 12px 28px -12px rgb(0 0 0 / 0.75); }
 .tc.is-gone { opacity: 0; transform: scale(0.9); filter: blur(6px); pointer-events: none; }
 .tc.is-named .tc-raw { opacity: 0; filter: blur(4px); }
 .tc.is-named .tc-nice { opacity: 1; filter: none; }
@@ -388,8 +392,9 @@ kbd {
 .tc.is-ram .tc-val { color: var(--ram); }
 
 .trace-model {
-  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 11px; border-radius: 14px;
+  position: absolute; z-index: 3; left: 0; top: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px 0 11px; border-radius: 14px;
   background: var(--fg); color: var(--bg); opacity: 0; transform: translateX(-10px); filter: blur(6px); pointer-events: none;
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.65);
   transition: opacity 0.6s var(--ease), transform 0.7s var(--ease), filter 0.6s var(--ease);
 }
 .trace-model .i { width: 16px; height: 16px; }
@@ -666,7 +671,10 @@ kbd {
 
 /* ------------------------------------------------------------ close + footer */
 
-.final { position: relative; padding: clamp(110px, 13vw, 180px) var(--gutter) clamp(100px, 11vw, 150px); text-align: center; overflow: clip; }
+.final {
+  position: relative; min-height: calc(100svh - 140px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: clamp(110px, 13vw, 180px) var(--gutter) clamp(100px, 11vw, 150px); text-align: center; overflow: clip;
+}
 .final-glow {
   position: absolute; left: 50%; top: clamp(60px, 9vw, 120px); width: 520px; height: 300px; translate: -50% 0; border-radius: 50%; filter: blur(80px); opacity: 0.45; pointer-events: none;
   background: radial-gradient(closest-side at 35% 50%, rgb(59 155 255 / 0.7), transparent), radial-gradient(closest-side at 65% 50%, rgb(48 209 88 / 0.6), transparent);
