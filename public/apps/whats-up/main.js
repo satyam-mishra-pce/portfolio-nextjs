@@ -734,7 +734,10 @@
     const askTitle = $('#sheet-title', sheet);
     const doneTitle = $('[data-sheet-done-title]', sheet);
     const starBtn = $('[data-sheet-star]', sheet);
+    const starIcon = $('[data-sheet-star-icon] use', sheet);
+    const starLabel = $('[data-sheet-star-label]', sheet);
     const skipBtn = $('[data-sheet-skip]', sheet);
+    let starred = false;
 
     function triggerDownload() {
       if (!LINKS.download) return;
@@ -746,9 +749,25 @@
       setTimeout(() => iframe.remove(), 60000);
     }
 
+    function syncStarState() {
+      if (!starBtn) return;
+      if (starred) {
+        if (askTitle) askTitle.textContent = 'Thanks for the star.';
+        if (starLabel) starLabel.textContent = 'Download Now';
+        if (starIcon) starIcon.setAttribute('href', '#i-download');
+        if (skipBtn) skipBtn.hidden = true;
+      } else {
+        if (askTitle) askTitle.textContent = 'Free forever. A star helps.';
+        if (starLabel) starLabel.textContent = 'Star on GitHub';
+        if (starIcon) starIcon.setAttribute('href', '#i-star');
+        if (skipBtn) skipBtn.hidden = false;
+      }
+    }
+
     function showStep(name, headingText) {
       if (stepAsk) stepAsk.hidden = name !== 'ask';
       if (stepDone) stepDone.hidden = name !== 'done';
+      if (name === 'ask') syncStarState();
       if (name === 'done' && doneTitle && headingText) doneTitle.textContent = headingText;
       setTimeout(() => (name === 'done' ? doneTitle : askTitle)?.focus(), 60);
     }
@@ -772,9 +791,16 @@
     sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
     sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
 
-    starBtn?.addEventListener('click', () => {
-      // Link opens GitHub in a new tab; immediately transition this modal and start the download.
-      showStep('done', 'Thanks. WhatsUp is downloading.');
+    starBtn?.addEventListener('click', (e) => {
+      if (!starred) {
+        // First click: open GitHub in a new tab, switch CTA to "Download Now" and remove the skip button.
+        starred = true;
+        syncStarState();
+        return;
+      }
+      // Second click ("Download Now"): start the download and show the install steps.
+      e.preventDefault();
+      showStep('done', 'WhatsUp is downloading.');
       triggerDownload();
     });
 
