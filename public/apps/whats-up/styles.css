@@ -734,7 +734,15 @@ html.sheet-lock { overflow: hidden; scrollbar-gutter: stable; }
 .sheet-close:hover { background: var(--elev-hover); color: var(--fg); }
 .sheet-close .i { width: 15px; height: 15px; }
 .sheet-icon { display: block; width: 76px; height: 76px; margin: 0 auto 16px; }
-.sheet-title { font-size: 27px; line-height: 1.12; font-weight: 600; letter-spacing: -0.024em; outline: none; }
+.sheet-title { font-size: 27px; line-height: 1.12; font-weight: 600; letter-spacing: -0.024em; outline: none; text-wrap: balance; }
+.sheet-lede { max-width: 24em; margin: 12px auto 0; font-size: 16.5px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+.sheet-lede strong { color: var(--fg); font-weight: 600; }
+.sheet-go { width: 100%; margin-top: 24px; }
+.sheet-skip {
+  margin-top: 10px; padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--faint);
+  font-size: 13.5px; cursor: pointer; text-underline-offset: 3px; transition: color 0.2s;
+}
+.sheet-skip:hover { color: var(--muted); text-decoration: underline; }
 .sheet-steps { display: grid; gap: 6px; margin-top: 22px; text-align: left; }
 .sheet-steps li { display: flex; gap: 14px; align-items: flex-start; padding: 13px 16px 13px 14px; border-radius: 16px; background: var(--elev); }
 .sheet-steps b {
@@ -744,15 +752,7 @@ html.sheet-lock { overflow: hidden; scrollbar-gutter: stable; }
 .sheet-steps p { font-size: 15px; line-height: 1.42; color: var(--soft); }
 .sheet-steps strong { color: var(--fg); font-weight: 600; }
 .inline-pulse { width: 16px; height: 16px; vertical-align: -3px; }
-.sheet-star {
-  display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 14px 14px 18px; border-radius: 16px;
-  background: var(--elev); text-align: left; font-size: 15px; line-height: 1.42; color: var(--soft);
-}
-.sheet-star p { flex: 1; }
-.sheet-star strong { color: var(--fg); font-weight: 600; }
-.sheet-star .btn { flex: none; background: var(--fg); color: #000; }
-.sheet-star .btn:hover { background: var(--soft); }
-.sheet-fine { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.sheet-fine { margin-top: 14px; font-size: 13px; color: var(--muted); }
 .sheet-fine a { color: var(--soft); }
 
 /* ------------------------------------------------------------ responsive */

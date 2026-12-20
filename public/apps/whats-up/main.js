@@ -728,15 +728,37 @@
 
   const sheet = $('[data-sheet]');
   if (sheet) {
-    const closeBtn = $('[data-sheet-close]', sheet);
-    const titleEl = $('#sheet-title', sheet);
+    const closeBtns = $$('[data-sheet-close]', sheet);
+    const stepAsk = $('[data-sheet-step="ask"]', sheet);
+    const stepDone = $('[data-sheet-step="done"]', sheet);
+    const askTitle = $('#sheet-title', sheet);
+    const doneTitle = $('[data-sheet-done-title]', sheet);
+    const starBtn = $('[data-sheet-star]', sheet);
+    const skipBtn = $('[data-sheet-skip]', sheet);
+
+    function triggerDownload() {
+      if (!LINKS.download) return;
+      // Trigger the DMG download in a hidden iframe so the current tab stays on the modal.
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = LINKS.download;
+      document.body.appendChild(iframe);
+      setTimeout(() => iframe.remove(), 60000);
+    }
+
+    function showStep(name, headingText) {
+      if (stepAsk) stepAsk.hidden = name !== 'ask';
+      if (stepDone) stepDone.hidden = name !== 'done';
+      if (name === 'done' && doneTitle && headingText) doneTitle.textContent = headingText;
+      setTimeout(() => (name === 'done' ? doneTitle : askTitle)?.focus(), 60);
+    }
 
     function openSheet() {
+      showStep('ask');
       if (sheet.open) return;
       document.documentElement.classList.add('sheet-lock');
       sheet.showModal();
       requestAnimationFrame(() => sheet.classList.add('is-open'));
-      setTimeout(() => titleEl?.focus(), 120);
     }
 
     function closeSheet() {
@@ -746,24 +768,32 @@
       setTimeout(() => { if (sheet.open) sheet.close(); }, 340);
     }
 
-    closeBtn?.addEventListener('click', closeSheet);
+    closeBtns.forEach((b) => b.addEventListener('click', closeSheet));
     sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
     sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
 
+    starBtn?.addEventListener('click', () => {
+      // Link opens GitHub in a new tab; immediately transition this modal and start the download.
+      showStep('done', 'Thanks. WhatsUp is downloading.');
+      triggerDownload();
+    });
+
+    skipBtn?.addEventListener('click', () => {
+      showStep('done', 'WhatsUp is downloading.');
+      triggerDownload();
+    });
+
     $$('[data-link="download"]').forEach((a) => {
-      if (a.hasAttribute('data-direct')) return;
+      if (a.hasAttribute('data-direct')) {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          triggerDownload();
+        });
+        return;
+      }
       a.addEventListener('click', (e) => {
         e.preventDefault();
         openSheet();
-        if (LINKS.download) {
-          const dl = document.createElement('a');
-          dl.href = LINKS.download;
-          dl.rel = 'noopener';
-          dl.style.display = 'none';
-          document.body.appendChild(dl);
-          dl.click();
-          dl.remove();
-        }
       });
     });
   }
