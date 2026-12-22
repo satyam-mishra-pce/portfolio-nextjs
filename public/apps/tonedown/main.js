@@ -2,14 +2,14 @@
   'use strict';
 
   /* Links. Paste the real URLs here; an empty one shows a short "not live yet" note instead.
-     `buy` is the Dodo Payments checkout. TEST MODE: swap in the live-mode link before launch (LAUNCH.md). The page adds
+     `buy` is the Dodo Payments checkout, in live mode, and matches TONEDOWN_BUY_URL in the app's release.conf. The page adds
      a redirect_url, so after paying the visitor comes back here and the download starts. */
   const LINKS = {
     download: 'https://satyam-mishra-pce.github.io/tonedown-releases/ToneDown.dmg',
     github: 'https://github.com/satyam-mishra-pce/tonedown',
     // The free developer build (make release-developer), on the repo's releases page.
     devbuild: 'https://github.com/satyam-mishra-pce/tonedown/releases/latest',
-    buy: 'https://test.checkout.dodopayments.com/buy/pdt_0Nu8NQYf7471PysBaYZIb?quantity=1',
+    buy: 'https://checkout.dodopayments.com/buy/pdt_0Nu8bvdrDYLbybYgRLtJc?quantity=1',
   };
   const NOT_READY = {
     download: "The download link isn't live yet.",
