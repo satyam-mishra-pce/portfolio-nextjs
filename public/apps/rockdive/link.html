@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Link your computer to Rockdive</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
+  <link rel="icon" href="/apps/rockdive/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/apps/rockdive/styles.css?v=1">
+  <script src="/apps/rockdive/qrcode.js?v=1" defer></script>
+  <script src="/apps/rockdive/link.js?v=1" defer></script>
+</head>
+<body>
+<header class="top"><a href="/apps/rockdive"><img src="/apps/rockdive/icon.svg" alt="">Rockdive</a></header>
+<main class="link">
+  <div id="phone" hidden>
+    <h1>Your computer is ready</h1>
+    <p>Open it in Rockdive. The app shows its name and address, and links it when you say so.</p>
+    <a class="button" data-open>Open in Rockdive</a>
+    <p class="small">Nothing happens? Then Rockdive is not on this phone yet, or needs an update.</p>
+  </div>
+  <div id="screen" hidden>
+    <h1>Scan this with Rockdive</h1>
+    <div class="qr" role="img" aria-label="The code that links your computer"></div>
+    <p>On your phone, open Settings, then Apps and computer, then Link next to Computer. Press Scan the code.</p>
+  </div>
+  <p class="wait small" id="left" hidden></p>
+  <div id="late" hidden>
+    <h1>This code ran out</h1>
+    <p>Ask your agent for a new link, or run this on the server.</p>
+    <p><code>sudo rockdive link</code></p>
+  </div>
+  <div id="none" hidden>
+    <h1>There is no code in this link</h1>
+    <p>Part of it may have been lost on the way. Copy the whole link again, up to its last letter.</p>
+    <a class="button plain" href="/apps/rockdive#computer">How to link a computer</a>
+  </div>
+</main>
+</body>
+</html>

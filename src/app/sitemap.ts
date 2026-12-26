@@ -33,6 +33,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${siteUrl}/apps/rockdive`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    },
+    {
       url: `${siteUrl}/blogs`,
       lastModified: posts[0] ? new Date(posts[0].updated ?? posts[0].date) : lastModified,
       changeFrequency: "weekly" as const,

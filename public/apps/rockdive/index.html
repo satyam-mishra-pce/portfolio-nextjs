@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rockdive, bots that live on your phone</title>
+  <meta name="description" content="Rockdive is an Android app with bots that talk, remember, plan and use your apps for you. Link a server of yours with one command and one scan.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121110">
+  <link rel="canonical" href="https://www.satyx.dev/apps/rockdive">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.satyx.dev/apps/rockdive">
+  <meta property="og:site_name" content="satyx.dev">
+  <meta property="og:title" content="Rockdive, bots that live on your phone">
+  <meta property="og:description" content="They talk, remember, plan and use your apps for you. Link a server of yours with one command and one scan.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/apps/rockdive/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/apps/rockdive/styles.css?v=1">
+  <script src="/apps/rockdive/main.js?v=1" defer></script>
+</head>
+<body>
+<header class="top"><a href="/apps/rockdive"><img src="/apps/rockdive/icon.svg" alt="">Rockdive</a></header>
+<main>
+  <section class="hero">
+    <div class="faces" aria-hidden="true"><img src="/apps/rockdive/img/rockdive.svg" alt=""><img src="/apps/rockdive/img/juno.svg" alt=""><img src="/apps/rockdive/img/milo.svg" alt=""></div>
+    <h1>Bots that live on your phone</h1>
+    <p>Rockdive is an Android app. Its bots talk, remember and plan. They can use your other apps for you, and they ask before they change anything unless you allowed it.</p>
+    <p class="small">You bring your own AI account, such as ChatGPT or an API key. The app is in testing on Google Play.</p>
+    <a class="button" href="#computer">Link a computer</a>
+  </section>
+
+  <section id="computer">
+    <h2>Give your bots a computer</h2>
+    <p>Have a server? Your bots can use it for code and long work, even while your phone is locked. You run one command and scan one code. The app works without it too.</p>
+    <ol class="steps">
+      <li>
+        <h3>Run this on your server</h3>
+        <div class="code"><code id="command">curl -fsSL https://satyx.dev/apps/rockdive/setup.sh | sudo sh</code><button class="button copy" type="button" data-copy="command">Copy</button></div>
+        <p class="small">It takes a few minutes. If you are signed in as root and the server has no sudo, leave that word out.</p>
+        <div class="agent">
+          <p>Does an agent look after your server? Send it this instead.</p>
+          <div class="code"><code id="agent">Please set up my server as the computer for my Rockdive app. It has to run Debian 12 or Ubuntu 24.04, or newer. Run this on the server:
+
+curl -fsSL https://satyx.dev/apps/rockdive/setup.sh | sudo sh -s -- --once
+
+What it does is explained at https://www.satyx.dev/apps/rockdive. At the end it prints a link. Send me that link whole and unchanged. It works once, for 10 minutes.</code><button class="button plain copy" type="button" data-copy="agent">Copy</button></div>
+        </div>
+      </li>
+      <li>
+        <h3>Scan the code it shows</h3>
+        <p>In Rockdive, open Settings, then Apps and computer, then Link next to Computer. Press Scan the code. If your agent sent you a link, open it on your phone, or open it on another screen and scan it from there.</p>
+      </li>
+      <li>
+        <h3>Press Link</h3>
+        <p>That is all. The server stays linked through restarts and updates, until you unlink it.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <dl>
+      <div><dt>What the server needs</dt><dd>Debian 12 or Ubuntu 24.04, or newer, with systemd, 2.5 GB of free space and SSH that your phone can reach. Intel, AMD and ARM all work. Rockdive opens no port of its own.</dd></div>
+      <div><dt>What the command installs</dt><dd>Two users, two services, a daily check for updates, a firewall table for its own containers, a few packages such as Podman, and the command <code>rockdive</code>. To read all of it first, download the file and run <code>sh setup.sh unpack rockdive</code>. That changes nothing on the server.</dd></div>
+      <div><dt>What your bots can reach there</dt><dd>They work in containers. From there they reach the internet, but not the server itself or your private network.</dd></div>
+      <div><dt>What happens to your keys</dt><dd>Your phone sends a copy of the AI sign in along with each task, over SSH and straight to your server. The server keeps it in memory only. In the app you choose which accounts may go along. Nothing of this passes through satyx.dev.</dd></div>
+      <div><dt>The code is a key</dt><dd>Whoever uses it first is linked, so share it with nobody but your own agent. It works once and for 10 minutes, and the app always asks before it links.</dd></div>
+      <div><dt>Updates</dt><dd>Once a day the server looks for a newer version and installs it only if it carries the signature of Rockdive. To turn that off, run <code>sudo systemctl disable --now rockdive-update.timer</code>.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>When something is wrong</h2>
+    <dl>
+      <div><dt>The code ran out, or you have a new phone</dt><dd>Run <code>sudo rockdive link</code> for a new one.</dd></div>
+      <div><dt>The phone cannot reach the server</dt><dd>Look at the address and port the setup printed. The firewall of the server and that of your provider both have to let SSH in. If your phone uses another address, such as one in a VPN, run <code>sudo ROCKDIVE_HOST=address rockdive link</code>.</dd></div>
+      <div><dt>The address of the server changed</dt><dd>Link it again with <code>sudo rockdive link</code>.</dd></div>
+      <div><dt>See how it stands</dt><dd>Run <code>sudo rockdive status</code>. The log is in <code>journalctl -u rockdive-worker</code>.</dd></div>
+      <div><dt>Take it all away</dt><dd>Run <code>sudo rockdive remove</code>. This also deletes what your bots made on the server. The packages stay, because other programs may use them by now.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>Made by <a href="https://www.satyx.dev">Satyam Mishra</a></footer>
+</body>
+</html>
