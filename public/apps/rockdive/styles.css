@@ -31,7 +31,7 @@ header.top img { width: 30px; height: 30px; }
 .faces img:first-child { width: 104px; height: 104px; }
 @media (prefers-color-scheme: light) { .faces img:first-child { filter: drop-shadow(0 0 1px rgb(20 18 10 / .3)); } }
 .hero p { margin-top: 20px; font-size: 1.1875rem; max-width: 34em; color: var(--text-2); }
-.hero .button { margin-top: 28px; }
+.hero .ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; } section > .steps + .small { margin-top: 18px; color: var(--text-2); }
 section { padding-block: 48px; }
 section > h2 + p { margin-top: 12px; color: var(--text-2); }
 

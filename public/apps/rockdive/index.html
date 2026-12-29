@@ -25,8 +25,19 @@
     <div class="faces" aria-hidden="true"><img src="/apps/rockdive/img/rockdive.svg" alt=""><img src="/apps/rockdive/img/juno.svg" alt=""><img src="/apps/rockdive/img/milo.svg" alt=""></div>
     <h1>Bots that are yours</h1>
     <p>Rockdive runs bots on your Android phone, on a server of yours, or on both. They talk, remember and plan. They can use your other apps for you, and they ask before they change anything unless you allowed it.</p>
-    <p class="small">You bring your own AI account, such as ChatGPT or an API key. The app is in testing on Google Play.</p>
-    <a class="button" href="#computer">Link a server</a>
+    <p class="small">You bring your own AI account, such as ChatGPT or an API key.</p>
+    <div class="ways"><a class="button" href="/apps/rockdive/rockdive.apk" download>Get the Android app</a><a class="button plain" href="#browser">No Android phone?</a></div>
+  </section>
+
+  <section id="app">
+    <h2>Install the app</h2>
+    <p>It needs Android 8 or newer, and brings its own updates.</p>
+    <ol class="steps">
+      <li><h3>Open the file you loaded</h3><p>Android asks once whether your browser may install apps. Allow it, and go back.</p></li>
+      <li><h3>Connect an AI account</h3><p>The app leads you through it. Your first bot is ready after that.</p></li>
+      <li><h3>Let bots use your other apps, if you like</h3><p>Android first blocks this for an app from a website. Open App info of Rockdive, press the three dots, and then Allow restricted settings.</p></li>
+    </ol>
+    <p class="small">In some countries Google Play Protect stops apps from a website that can use other apps. If it does that on your phone, <a href="#browser">use your bots in a browser</a> until Google has looked at Rockdive.</p>
   </section>
 
   <section id="computer">
@@ -67,7 +78,7 @@ What it does is explained at https://www.satyx.dev/apps/rockdive. At the end it 
   <section>
     <h2>Good to know</h2>
     <dl>
-      <div><dt>What the server needs</dt><dd>Debian 12 or Ubuntu 24.04, or newer, with systemd, 6 GB of free space, best 4 GB of memory, and SSH that your phone can reach. Intel, AMD and ARM all work. Rockdive opens no port, unless you ask for the page in a browser.</dd></div>
+      <div><dt>What the server needs</dt><dd>Debian 12 or Ubuntu 24.04, or newer, with systemd, 6 GB of free space, 2 GB of memory, better 4, and SSH that your phone can reach. Intel, AMD and ARM all work. Rockdive opens no port, unless you ask for the page in a browser.</dd></div>
       <div><dt>What the command installs</dt><dd>Three users, three services, a daily check for updates, a firewall table for its own containers, a few packages such as Podman, and the command <code>rockdive</code>. To read all of it first, download the file and run <code>sh setup.sh unpack rockdive</code>. That changes nothing on the server.</dd></div>
       <div><dt>What your bots can reach there</dt><dd>They work on computers that are shut off from the server. From there they reach the internet, but not the server itself or your private network. Websites you sign in to on a computer stay signed in there, and no command can reach those sign ins.</dd></div>
       <div><dt>What happens to your keys</dt><dd>While your bots live on your phone, it sends a copy of the AI sign in along with each task, over SSH and straight to your server, which keeps it in memory only. In the app you choose which accounts may go along. When you move your bots to the server, their chats, memory and AI accounts are kept there, on its disk. Whoever controls the server then controls your bots, so the app asks you first. A login you add for a tool such as aws is kept on your phone too, and lent to one task at a time. Nothing of this passes through satyx.dev.</dd></div>
@@ -83,7 +94,7 @@ What it does is explained at https://www.satyx.dev/apps/rockdive. At the end it 
       <div><dt>The phone cannot reach the server</dt><dd>Look at the address and port the setup printed. The firewall of the server and that of your provider both have to let SSH in. If your phone uses another address, such as one in a VPN, run <code>sudo ROCKDIVE_HOST=address rockdive link</code>.</dd></div>
       <div><dt>The address of the server changed</dt><dd>Link it again with <code>sudo rockdive link</code>.</dd></div>
       <div><dt>See how it stands</dt><dd>Run <code>sudo rockdive status</code>. The log is in <code>journalctl -u rockdive-worker</code>.</dd></div>
-      <div><dt>Take it all away</dt><dd>If your bots live on the server, move them back to your phone first, in the app. Then run <code>sudo rockdive remove</code>. This also deletes what your bots made on the server. The packages stay, because other programs may use them by now.</dd></div>
+      <div><dt>Take it all away</dt><dd>If your bots live on the server, move them back to your phone first, in the app. Without a phone, save a backup on the page. Then run <code>sudo rockdive remove</code>. This also deletes what your bots made on the server. The packages stay, because other programs may use them by now.</dd></div>
     </dl>
   </section>
 </main>
