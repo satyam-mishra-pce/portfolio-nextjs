@@ -93,7 +93,7 @@ What it does is explained at https://www.satyx.dev/apps/rockdive. At the end it 
       <div><dt>The code ran out, or you have a new phone</dt><dd>Run <code>sudo rockdive link</code> for a new one.</dd></div>
       <div><dt>The phone cannot reach the server</dt><dd>Look at the address and port the setup printed. The firewall of the server and that of your provider both have to let SSH in. If your phone uses another address, such as one in a VPN, run <code>sudo ROCKDIVE_HOST=address rockdive link</code>.</dd></div>
       <div><dt>The address of the server changed</dt><dd>Link it again with <code>sudo rockdive link</code>.</dd></div>
-      <div><dt>See how it stands</dt><dd>Run <code>sudo rockdive status</code>. The log is in <code>journalctl -u rockdive-worker</code>.</dd></div>
+      <div><dt>See how it stands</dt><dd>Run <code>sudo rockdive status</code>. When something is wrong, <code>sudo rockdive doctor</code> says what helps.</dd></div>
       <div><dt>Take it all away</dt><dd>If your bots live on the server, move them back to your phone first, in the app. Without a phone, save a backup on the page. Then run <code>sudo rockdive remove</code>. This also deletes what your bots made on the server. The packages stay, because other programs may use them by now.</dd></div>
     </dl>
   </section>
